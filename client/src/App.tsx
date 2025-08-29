@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/home";
 import Shop from "@/pages/Shop";
+import OrderHistory from "@/pages/OrderHistory";
 import AuthLogin from "@/pages/AuthLogin";
 import AuthRegister from "@/pages/AuthRegister";
 import AuthForgotPassword from "@/pages/AuthForgotPassword";
@@ -17,6 +18,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/shop" component={Shop} />
+      <Route path="/orders" component={OrderHistory} />
       <Route path="/auth/login" component={AuthLogin} />
       <Route path="/auth/register" component={AuthRegister} />
       <Route path="/auth/forgot-password" component={AuthForgotPassword} />

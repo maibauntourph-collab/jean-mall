@@ -99,6 +99,40 @@ export const orderItems = pgTable("order_items", {
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
 });
 
+// Shipments table for tracking deliveries
+export const shipments = pgTable("shipments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orderId: varchar("order_id").notNull().references(() => orders.id),
+  trackingNumber: text("tracking_number").unique(),
+  carrier: text("carrier"), // 배송업체 (DHL, LBC, etc.)
+  status: text("status").notNull().default("preparing"), // preparing, shipped, in_transit, out_for_delivery, delivered, failed
+  shippedAt: timestamp("shipped_at"),
+  estimatedDeliveryAt: timestamp("estimated_delivery_at"),
+  deliveredAt: timestamp("delivered_at"),
+  deliveryAddress: text("delivery_address").notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+  updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
+});
+
+// Returns table for return requests
+export const returns = pgTable("returns", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orderId: varchar("order_id").notNull().references(() => orders.id),
+  customerId: varchar("customer_id").notNull().references(() => customers.id),
+  reason: text("reason").notNull(), // 반품 사유
+  description: text("description"), // 상세 설명
+  status: text("status").notNull().default("pending"), // pending, approved, rejected, processing, completed
+  returnMethod: text("return_method"), // pickup, drop_off, mail
+  refundAmount: decimal("refund_amount", { precision: 10, scale: 2 }),
+  adminNotes: text("admin_notes"),
+  requestedAt: timestamp("requested_at").notNull().default(sql`now()`),
+  processedAt: timestamp("processed_at"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+  updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
 });
@@ -125,6 +159,7 @@ export type ContactMessage = typeof contactMessages.$inferSelect;
 // Relations
 export const customersRelations = relations(customers, ({ many }) => ({
   orders: many(orders),
+  returns: many(returns),
 }));
 
 export const productsRelations = relations(products, ({ many }) => ({
@@ -137,6 +172,8 @@ export const ordersRelations = relations(orders, ({ one, many }) => ({
     references: [customers.id],
   }),
   orderItems: many(orderItems),
+  shipment: one(shipments),
+  returns: many(returns),
 }));
 
 export const orderItemsRelations = relations(orderItems, ({ one }) => ({
@@ -147,6 +184,24 @@ export const orderItemsRelations = relations(orderItems, ({ one }) => ({
   product: one(products, {
     fields: [orderItems.productId],
     references: [products.id],
+  }),
+}));
+
+export const shipmentsRelations = relations(shipments, ({ one }) => ({
+  order: one(orders, {
+    fields: [shipments.orderId],
+    references: [orders.id],
+  }),
+}));
+
+export const returnsRelations = relations(returns, ({ one }) => ({
+  order: one(orders, {
+    fields: [returns.orderId],
+    references: [orders.id],
+  }),
+  customer: one(customers, {
+    fields: [returns.customerId],
+    references: [customers.id],
   }),
 }));
 
@@ -174,6 +229,18 @@ export const insertOrderItemSchema = createInsertSchema(orderItems).omit({
   createdAt: true,
 });
 
+export const insertShipmentSchema = createInsertSchema(shipments).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertReturnSchema = createInsertSchema(returns).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
 export type Customer = typeof customers.$inferSelect;
 
@@ -185,3 +252,9 @@ export type Order = typeof orders.$inferSelect;
 
 export type InsertOrderItem = z.infer<typeof insertOrderItemSchema>;
 export type OrderItem = typeof orderItems.$inferSelect;
+
+export type InsertShipment = z.infer<typeof insertShipmentSchema>;
+export type Shipment = typeof shipments.$inferSelect;
+
+export type InsertReturn = z.infer<typeof insertReturnSchema>;
+export type Return = typeof returns.$inferSelect;

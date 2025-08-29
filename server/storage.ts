@@ -6,11 +6,13 @@ import {
   type Product, type InsertProduct,
   type Order, type InsertOrder,
   type OrderItem, type InsertOrderItem,
-  users, newsletterSubscribers, contactMessages, customers, products, orders, orderItems
+  type Shipment, type InsertShipment,
+  type Return, type InsertReturn,
+  users, newsletterSubscribers, contactMessages, customers, products, orders, orderItems, shipments, returns
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -59,6 +61,20 @@ export interface IStorage {
   // Order item operations
   getOrderItems(orderId: string): Promise<OrderItem[]>;
   createOrderItem(orderItem: InsertOrderItem): Promise<OrderItem>;
+  
+  // Shipment operations
+  getShipment(orderId: string): Promise<Shipment | undefined>;
+  createShipment(shipment: InsertShipment): Promise<Shipment>;
+  updateShipmentStatus(id: string, status: string): Promise<Shipment>;
+  
+  // Return operations
+  getReturnsByCustomer(customerId: string): Promise<Return[]>;
+  getReturnsByOrder(orderId: string): Promise<Return[]>;
+  createReturn(returnRequest: InsertReturn): Promise<Return>;
+  updateReturnStatus(id: string, status: string): Promise<Return>;
+  
+  // Extended order operations with relations
+  getOrdersWithDetails(customerId: string): Promise<any[]>;
 }
 
 
@@ -256,6 +272,97 @@ export class DatabaseStorage implements IStorage {
   async updateProductInventory(id: string, quantity: number): Promise<Product> {
     const [product] = await db.update(products).set({ stockQuantity: quantity, updatedAt: new Date() }).where(eq(products.id, id)).returning();
     return product;
+  }
+
+  // Shipment operations
+  async getShipment(orderId: string): Promise<Shipment | undefined> {
+    const [shipment] = await db.select().from(shipments).where(eq(shipments.orderId, orderId));
+    return shipment;
+  }
+
+  async createShipment(insertShipment: InsertShipment): Promise<Shipment> {
+    const [shipment] = await db.insert(shipments).values(insertShipment).returning();
+    return shipment;
+  }
+
+  async updateShipmentStatus(id: string, status: string): Promise<Shipment> {
+    const [shipment] = await db.update(shipments).set({ status, updatedAt: new Date() }).where(eq(shipments.id, id)).returning();
+    return shipment;
+  }
+
+  // Return operations
+  async getReturnsByCustomer(customerId: string): Promise<Return[]> {
+    return await db.select().from(returns).where(eq(returns.customerId, customerId)).orderBy(desc(returns.createdAt));
+  }
+
+  async getReturnsByOrder(orderId: string): Promise<Return[]> {
+    return await db.select().from(returns).where(eq(returns.orderId, orderId));
+  }
+
+  async createReturn(insertReturn: InsertReturn): Promise<Return> {
+    const [returnRequest] = await db.insert(returns).values(insertReturn).returning();
+    return returnRequest;
+  }
+
+  async updateReturnStatus(id: string, status: string): Promise<Return> {
+    const [returnRequest] = await db.update(returns).set({ status, updatedAt: new Date() }).where(eq(returns.id, id)).returning();
+    return returnRequest;
+  }
+
+  // Extended order operations with relations
+  async getOrdersWithDetails(customerId: string): Promise<any[]> {
+    // Using raw query for complex joins - this could be optimized with Drizzle relations later
+    const result = await db.execute(sql`
+      SELECT 
+        o.*,
+        COALESCE(
+          json_agg(
+            json_build_object(
+              'id', oi.id,
+              'quantity', oi.quantity,
+              'size', oi.size,
+              'color', oi.color,
+              'price', oi.price,
+              'product', json_build_object(
+                'id', p.id,
+                'name', p.name,
+                'imageUrls', p.image_urls,
+                'category', p.category
+              )
+            )
+          ) FILTER (WHERE oi.id IS NOT NULL), '[]'::json
+        ) as order_items,
+        json_build_object(
+          'id', s.id,
+          'trackingNumber', s.tracking_number,
+          'carrier', s.carrier,
+          'status', s.status,
+          'shippedAt', s.shipped_at,
+          'estimatedDeliveryAt', s.estimated_delivery_at,
+          'deliveredAt', s.delivered_at
+        ) as shipment,
+        COALESCE(
+          json_agg(
+            json_build_object(
+              'id', r.id,
+              'reason', r.reason,
+              'description', r.description,
+              'status', r.status,
+              'requestedAt', r.requested_at
+            )
+          ) FILTER (WHERE r.id IS NOT NULL), '[]'::json
+        ) as returns
+      FROM orders o
+      LEFT JOIN order_items oi ON o.id = oi.order_id
+      LEFT JOIN products p ON oi.product_id = p.id
+      LEFT JOIN shipments s ON o.id = s.order_id
+      LEFT JOIN returns r ON o.id = r.order_id
+      WHERE o.customer_id = ${customerId}
+      GROUP BY o.id, s.id
+      ORDER BY o.created_at DESC
+    `);
+    
+    return result.rows as any[];
   }
 }
 

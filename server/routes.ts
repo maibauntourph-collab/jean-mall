@@ -7,7 +7,8 @@ import {
   insertCustomerSchema,
   insertProductSchema,
   insertOrderSchema,
-  insertOrderItemSchema
+  insertOrderItemSchema,
+  insertReturnSchema
 } from "@shared/schema";
 import { z } from "zod";
 import bcrypt from 'bcryptjs';
@@ -539,6 +540,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Order status updated successfully", order });
     } catch (error) {
       res.status(500).json({ message: "Failed to update order status" });
+    }
+  });
+
+  // Customer order endpoints
+  app.get("/api/orders/my-orders", requireAuth, async (req, res) => {
+    try {
+      const customerId = (req as any).session.customerId;
+      const orders = await storage.getOrdersWithDetails(customerId);
+      res.json(orders);
+    } catch (error) {
+      console.error('Error fetching customer orders:', error);
+      res.status(500).json({ message: "Failed to fetch orders" });
+    }
+  });
+
+  // Return request endpoints
+  app.post("/api/returns", requireAuth, async (req, res) => {
+    try {
+      const customerId = (req as any).session.customerId;
+      const { orderId, reason, description } = req.body;
+      
+      if (!orderId || !reason) {
+        return res.status(400).json({ message: "Order ID and reason are required" });
+      }
+      
+      // Verify that the order belongs to the customer
+      const order = await storage.getOrder(orderId);
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      
+      if (order.customerId !== customerId) {
+        return res.status(403).json({ message: "Unauthorized to request return for this order" });
+      }
+      
+      // Check if order is delivered (only delivered orders can be returned)
+      if (order.status !== 'delivered') {
+        return res.status(400).json({ message: "Only delivered orders can be returned" });
+      }
+      
+      // Check if return already exists for this order
+      const existingReturns = await storage.getReturnsByOrder(orderId);
+      if (existingReturns.length > 0) {
+        return res.status(400).json({ message: "Return request already exists for this order" });
+      }
+      
+      const returnData = {
+        orderId,
+        customerId,
+        reason,
+        description: description || null,
+        status: 'pending',
+        requestedAt: new Date()
+      };
+      
+      const validatedReturnData = insertReturnSchema.parse(returnData);
+      const returnRequest = await storage.createReturn(validatedReturnData);
+      
+      res.status(201).json({ 
+        message: "Return request submitted successfully", 
+        return: returnRequest 
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid return data", errors: error.errors });
+      } else {
+        console.error('Return request error:', error);
+        res.status(500).json({ message: "Failed to submit return request" });
+      }
     }
   });
 

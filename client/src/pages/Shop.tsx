@@ -21,7 +21,8 @@ import {
   Minus,
   User,
   LogIn,
-  LogOut
+  LogOut,
+  History
 } from 'lucide-react';
 
 interface Product {
@@ -570,17 +571,30 @@ function UserAuthSection({ cart, getTotalCartItems, getTotalCartValue }: UserAut
                 {customer.email}
               </div>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleLogout}
-              disabled={logoutMutation.isPending}
-              className="flex items-center gap-2"
-              data-testid="button-logout"
-            >
-              <LogOut className="w-4 h-4" />
-              {logoutMutation.isPending ? '로그아웃 중...' : '로그아웃'}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Link href="/orders">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center gap-2"
+                  data-testid="button-order-history"
+                >
+                  <History className="w-4 h-4" />
+                  주문내역
+                </Button>
+              </Link>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleLogout}
+                disabled={logoutMutation.isPending}
+                className="flex items-center gap-2"
+                data-testid="button-logout"
+              >
+                <LogOut className="w-4 h-4" />
+                {logoutMutation.isPending ? '로그아웃 중...' : '로그아웃'}
+              </Button>
+            </div>
           </div>
         ) : (
           <>
