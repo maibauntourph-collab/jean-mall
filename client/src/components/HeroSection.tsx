@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { Link } from "wouter";
 
 export default function HeroSection() {
   const scrollToProducts = () => {
@@ -33,14 +34,15 @@ export default function HeroSection() {
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <button 
-              onClick={() => scrollToProducts()}
-              className="gradient-bg text-foreground px-12 py-5 rounded-2xl font-black text-xl hover:shadow-2xl transform hover:scale-110 transition-all duration-500 pulse-animation neon-border text-impact"
-              data-testid="button-shop-collection"
-              style={{animationDelay: '0.6s'}}
-            >
-              SHOP NOW
-            </button>
+            <Link href="/shop">
+              <button 
+                className="gradient-bg text-foreground px-12 py-5 rounded-2xl font-black text-xl hover:shadow-2xl transform hover:scale-110 transition-all duration-500 pulse-animation neon-border text-impact"
+                data-testid="button-shop-collection"
+                style={{animationDelay: '0.6s'}}
+              >
+                SHOP NOW
+              </button>
+            </Link>
             <button 
               onClick={() => scrollToProducts()}
               className="border-2 border-white/80 text-white px-12 py-5 rounded-2xl font-black text-xl hover:bg-white hover:text-foreground transition-all duration-500 glass-effect hover:scale-110 text-impact"
