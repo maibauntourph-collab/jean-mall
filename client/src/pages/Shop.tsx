@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth, useLogout } from '@/hooks/useAuth';
+import { useScrollDirection } from '@/hooks/useScrollDirection';
 import { 
   ShoppingCart, 
   Package, 
@@ -54,6 +55,7 @@ interface CartItem {
 
 export default function Shop() {
   const { toast } = useToast();
+  const { isHeaderVisible } = useScrollDirection();
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('name');
@@ -152,7 +154,9 @@ export default function Shop() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 dark:from-gray-900 dark:to-black">
       {/* Header */}
-      <div className="bg-white/90 dark:bg-black/90 backdrop-blur-sm shadow-lg sticky top-0 z-50">
+      <div className={`bg-white/90 dark:bg-black/90 backdrop-blur-sm shadow-lg sticky top-0 z-50 transition-transform duration-300 ease-in-out md:transform-none ${
+        isHeaderVisible ? 'transform translate-y-0' : 'transform -translate-y-full md:translate-y-0'
+      }`}>
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
