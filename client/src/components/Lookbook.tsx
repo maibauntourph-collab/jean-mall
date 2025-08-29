@@ -48,17 +48,17 @@ export default function Lookbook() {
     <section id="lookbook" className="py-20 bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-6xl font-black mb-4" data-testid="lookbook-heading">
+          <h2 className="text-display font-black mb-4 bounce-in text-impact" data-testid="lookbook-heading">
             <span className="gradient-text">LOOKBOOK</span> 2025
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto" data-testid="lookbook-description">
-            Style inspiration featuring real people wearing our latest collections
+          <p className="text-xl-bold text-muted-foreground max-w-3xl mx-auto slide-up" data-testid="lookbook-description" style={{animationDelay: '0.3s'}}>
+            Style inspiration featuring real people wearing our latest collections ✨📸
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {lookbookImages.map((item) => (
-            <div key={item.id} className="group relative overflow-hidden rounded-2xl aspect-[3/4] hover-scale cursor-pointer" data-testid={`lookbook-item-${item.id}`}>
+            <div key={item.id} className="group relative overflow-hidden rounded-3xl aspect-[3/4] hover-scale cursor-pointer slide-up glass-effect" data-testid={`lookbook-item-${item.id}`} style={{animationDelay: `${0.6 + (lookbookImages.indexOf(item) * 0.1)}s`}}>
               <img 
                 src={item.image} 
                 alt={item.alt} 
@@ -75,8 +75,8 @@ export default function Lookbook() {
         </div>
 
         <div className="text-center mt-16">
-          <button className="gradient-bg text-foreground px-12 py-4 rounded-full font-bold text-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-300" data-testid="button-instagram">
-            Follow Us on Instagram
+          <button className="gradient-bg text-foreground px-16 py-5 rounded-2xl font-black text-xl hover:shadow-2xl transform hover:scale-110 transition-all duration-500 pulse-animation text-impact" data-testid="button-instagram">
+            FOLLOW US ON INSTA 📸
           </button>
         </div>
       </div>

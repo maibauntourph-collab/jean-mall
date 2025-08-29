@@ -89,18 +89,18 @@ export default function Contact() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
           <div>
-            <h2 className="text-4xl md:text-6xl font-black mb-8" data-testid="contact-heading">
-              Get In <span className="gradient-text">Touch</span>
+            <h2 className="text-display font-black mb-8 bounce-in text-impact" data-testid="contact-heading">
+              GET IN <span className="gradient-text">TOUCH</span>
             </h2>
             
             <div className="space-y-8">
               {contactInfo.map((info, index) => (
-                <div key={index} className="flex items-start space-x-6" data-testid={info.testId}>
-                  <div className="flex-shrink-0 w-12 h-12 gradient-bg rounded-full flex items-center justify-center">
+                <div key={index} className="flex items-start space-x-6 slide-up hover-scale" data-testid={info.testId} style={{animationDelay: `${index * 0.2}s`}}>
+                  <div className="flex-shrink-0 w-14 h-14 gradient-bg-static rounded-full flex items-center justify-center pulse-animation">
                     <i className={`${info.icon} text-foreground text-lg`}></i>
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold mb-2">{info.title}</h3>
+                    <h3 className="text-xl font-black mb-2 text-impact">{info.title}</h3>
                     <p className="text-muted-foreground whitespace-pre-line">{info.content}</p>
                   </div>
                 </div>
@@ -109,7 +109,7 @@ export default function Contact() {
           </div>
           
           <div className="bg-card rounded-3xl p-8 shadow-2xl">
-            <h3 className="text-2xl font-bold mb-6" data-testid="contact-form-heading">Send us a message</h3>
+            <h3 className="text-3xl font-black mb-8 text-impact gradient-text" data-testid="contact-form-heading">SEND US A MESSAGE</h3>
             
             <form onSubmit={handleSubmit} className="space-y-6" data-testid="contact-form">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -167,10 +167,10 @@ export default function Contact() {
               <button 
                 type="submit" 
                 disabled={contactMutation.isPending}
-                className="w-full gradient-bg text-foreground py-4 rounded-xl font-bold text-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full gradient-bg text-foreground py-5 rounded-2xl font-black text-xl hover:shadow-2xl transform hover:scale-110 transition-all duration-500 disabled:opacity-50 disabled:cursor-not-allowed pulse-animation text-impact"
                 data-testid="button-send-message"
               >
-                {contactMutation.isPending ? "Sending..." : "Send Message"}
+                {contactMutation.isPending ? "SENDING..." : "SEND MESSAGE 🚀"}
               </button>
             </form>
           </div>

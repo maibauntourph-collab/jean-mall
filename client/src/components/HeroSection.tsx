@@ -23,29 +23,31 @@ export default function HeroSection() {
       
       <div className="relative z-20 text-center px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-5xl md:text-7xl font-black text-white mb-6 text-shadow float-animation" data-testid="hero-title">
-            WEAR WHAT 
-            <span className="gradient-text block">MOVES YOU</span>
+          <h1 className="text-display font-black text-white mb-6 text-shadow text-glow float-animation bounce-in" data-testid="hero-title">
+            <span className="text-impact">WEAR WHAT</span>
+            <span className="gradient-text block text-glow">MOVES YOU</span>
           </h1>
           
-          <p className="text-xl md:text-2xl text-white/90 mb-8 font-medium" data-testid="hero-subtitle">
+          <p className="text-xl-bold md:text-3xl text-white/90 mb-12 font-black tracking-wide slide-up text-impact" data-testid="hero-subtitle" style={{animationDelay: '0.3s'}}>
             WARDROBE UPGRADE STARTS HERE
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <button 
               onClick={() => scrollToProducts()}
-              className="gradient-bg text-foreground px-8 py-4 rounded-full font-bold text-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
+              className="gradient-bg text-foreground px-12 py-5 rounded-2xl font-black text-xl hover:shadow-2xl transform hover:scale-110 transition-all duration-500 pulse-animation neon-border text-impact"
               data-testid="button-shop-collection"
+              style={{animationDelay: '0.6s'}}
             >
-              Shop Collection
+              SHOP NOW
             </button>
             <button 
               onClick={() => scrollToProducts()}
-              className="border-2 border-white text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white hover:text-foreground transition-all duration-300"
+              className="border-2 border-white/80 text-white px-12 py-5 rounded-2xl font-black text-xl hover:bg-white hover:text-foreground transition-all duration-500 glass-effect hover:scale-110 text-impact"
               data-testid="button-view-lookbook"
+              style={{animationDelay: '0.9s'}}
             >
-              View Lookbook
+              LOOKBOOK
             </button>
           </div>
         </div>

@@ -30,17 +30,17 @@ export default function FeaturedProducts() {
     <section id="products" className="py-20 bg-muted/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-6xl font-black mb-4" data-testid="products-heading">
-            <span className="gradient-text">TRENDING</span> NOW
+          <h2 className="text-display font-black mb-4 bounce-in" data-testid="products-heading">
+            <span className="gradient-text text-impact">TRENDING</span> <span className="text-impact">NOW</span>
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto" data-testid="products-description">
+          <p className="text-xl-bold text-muted-foreground max-w-3xl mx-auto slide-up" data-testid="products-description" style={{animationDelay: '0.3s'}}>
             Discover our latest collection featuring premium materials and unique designs that define your individual style
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {products.map((product) => (
-            <div key={product.id} className="group cursor-pointer" data-testid={`product-card-${product.id}`}>
+            <div key={product.id} className="group cursor-pointer slide-up" data-testid={`product-card-${product.id}`} style={{animationDelay: `${0.6 + (products.indexOf(product) * 0.2)}s`}}>
               <div className="relative overflow-hidden rounded-2xl bg-card hover-scale">
                 <img 
                   src={product.image} 
@@ -52,7 +52,7 @@ export default function FeaturedProducts() {
                 <div className="absolute bottom-6 left-6 right-6 text-white transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 opacity-0 group-hover:opacity-100">
                   <h3 className="text-2xl font-bold mb-2" data-testid={`product-title-${product.id}`}>{product.title}</h3>
                   <p className="text-sm mb-4" data-testid={`product-description-${product.id}`}>{product.description}</p>
-                  <button className="gradient-bg text-foreground px-6 py-2 rounded-full font-bold text-sm" data-testid={`product-button-${product.id}`}>
+                  <button className="gradient-bg-static text-foreground px-8 py-3 rounded-xl font-black text-sm hover:scale-110 transition-transform duration-300 text-impact" data-testid={`product-button-${product.id}`}>
                     {product.buttonText}
                   </button>
                 </div>
@@ -62,8 +62,8 @@ export default function FeaturedProducts() {
         </div>
 
         <div className="text-center mt-16">
-          <button className="border-2 border-primary text-primary px-12 py-4 rounded-full font-bold text-lg hover:bg-primary hover:text-primary-foreground transition-all duration-300" data-testid="button-view-all-products">
-            View All Products
+          <button className="border-2 border-primary text-primary px-16 py-5 rounded-2xl font-black text-xl hover:bg-primary hover:text-primary-foreground transition-all duration-500 hover:scale-110 pulse-animation text-impact" data-testid="button-view-all-products">
+            VIEW ALL PRODUCTS
           </button>
         </div>
       </div>

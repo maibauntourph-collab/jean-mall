@@ -11,8 +11,8 @@ export default function BrandStory() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div>
-            <h2 className="text-4xl md:text-6xl font-black mb-8" data-testid="about-heading">
-              Our <span className="gradient-text">Story</span>
+            <h2 className="text-display font-black mb-8 bounce-in text-impact" data-testid="about-heading">
+              OUR <span className="gradient-text">STORY</span>
             </h2>
             <div className="space-y-6 text-lg text-muted-foreground leading-relaxed">
               <p data-testid="about-paragraph-1">
@@ -26,12 +26,12 @@ export default function BrandStory() {
               </p>
             </div>
             <div className="mt-12">
-              <h3 className="text-2xl font-bold mb-6" data-testid="values-heading">Our Values</h3>
+              <h3 className="text-3xl font-black mb-8 text-impact gradient-text" data-testid="values-heading">OUR VALUES</h3>
               <div className="space-y-4">
                 {values.map((value, index) => (
-                  <div key={index} className="flex items-center space-x-4" data-testid={`value-item-${index}`}>
-                    <div className="w-3 h-3 rounded-full gradient-bg"></div>
-                    <span className="font-medium">{value}</span>
+                  <div key={index} className="flex items-center space-x-6 slide-up" data-testid={`value-item-${index}`} style={{animationDelay: `${0.6 + (index * 0.1)}s`}}>
+                    <div className="w-4 h-4 rounded-full gradient-bg pulse-animation"></div>
+                    <span className="font-bold text-lg">{value}</span>
                   </div>
                 ))}
               </div>
@@ -49,10 +49,10 @@ export default function BrandStory() {
               <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-secondary/30"></div>
             </div>
             
-            <div className="absolute -bottom-8 -right-8 bg-white rounded-2xl p-8 shadow-2xl">
+            <div className="absolute -bottom-8 -right-8 bg-white rounded-3xl p-10 shadow-2xl bounce-in neon-border" style={{animationDelay: '1s'}}>
               <div className="text-center" data-testid="founded-badge">
-                <div className="text-3xl font-black gradient-text">2025</div>
-                <div className="text-sm text-muted-foreground font-medium">Founded</div>
+                <div className="text-4xl font-black gradient-text text-impact">2025</div>
+                <div className="text-sm text-muted-foreground font-black text-impact">FOUNDED</div>
               </div>
             </div>
           </div>

@@ -22,40 +22,40 @@ export default function Navigation() {
   };
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      isScrolled ? 'bg-white/95 backdrop-blur-lg' : 'bg-white/95 backdrop-blur-md'
-    } border-b border-border`}>
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 glass-effect ${
+      isScrolled ? 'backdrop-blur-2xl' : 'backdrop-blur-xl'
+    } border-b border-border/50`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex-shrink-0">
-            <h1 className="text-2xl font-bold gradient-text" data-testid="brand-logo">Just Citrinee</h1>
+            <h1 className="text-3xl font-black gradient-text text-impact" data-testid="brand-logo">CITRINEE</h1>
           </div>
           
           <div className="hidden md:block">
             <div className="ml-10 flex items-baseline space-x-8">
-              <button onClick={() => scrollToSection('home')} className="text-foreground hover:text-primary font-medium transition-colors" data-testid="nav-home">
+              <button onClick={() => scrollToSection('home')} className="text-foreground hover:text-primary font-black text-sm transition-colors hover:scale-110 duration-300 text-impact" data-testid="nav-home">
                 Home
               </button>
-              <button onClick={() => scrollToSection('products')} className="text-foreground hover:text-primary font-medium transition-colors" data-testid="nav-products">
+              <button onClick={() => scrollToSection('products')} className="text-foreground hover:text-primary font-black text-sm transition-colors hover:scale-110 duration-300 text-impact" data-testid="nav-products">
                 Products
               </button>
-              <button onClick={() => scrollToSection('lookbook')} className="text-foreground hover:text-primary font-medium transition-colors" data-testid="nav-lookbook">
+              <button onClick={() => scrollToSection('lookbook')} className="text-foreground hover:text-primary font-black text-sm transition-colors hover:scale-110 duration-300 text-impact" data-testid="nav-lookbook">
                 Lookbook
               </button>
-              <button onClick={() => scrollToSection('about')} className="text-foreground hover:text-primary font-medium transition-colors" data-testid="nav-about">
+              <button onClick={() => scrollToSection('about')} className="text-foreground hover:text-primary font-black text-sm transition-colors hover:scale-110 duration-300 text-impact" data-testid="nav-about">
                 About
               </button>
-              <button onClick={() => scrollToSection('contact')} className="text-foreground hover:text-primary font-medium transition-colors" data-testid="nav-contact">
+              <button onClick={() => scrollToSection('contact')} className="text-foreground hover:text-primary font-black text-sm transition-colors hover:scale-110 duration-300 text-impact" data-testid="nav-contact">
                 Contact
               </button>
             </div>
           </div>
 
           <div className="hidden md:flex items-center space-x-4">
-            <a href="#" className="text-foreground hover:text-primary transition-colors" data-testid="social-instagram">
+            <a href="#" className="text-foreground hover:text-primary transition-colors hover:scale-125 duration-300" data-testid="social-instagram">
               <i className="fab fa-instagram text-xl"></i>
             </a>
-            <a href="#" className="text-foreground hover:text-primary transition-colors" data-testid="social-facebook">
+            <a href="#" className="text-foreground hover:text-primary transition-colors hover:scale-125 duration-300" data-testid="social-facebook">
               <i className="fab fa-facebook text-xl"></i>
             </a>
           </div>
