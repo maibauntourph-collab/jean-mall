@@ -1,79 +1,185 @@
-import { type User, type InsertUser, type NewsletterSubscriber, type InsertNewsletterSubscriber, type ContactMessage, type InsertContactMessage } from "@shared/schema";
+import { 
+  type User, type InsertUser, 
+  type NewsletterSubscriber, type InsertNewsletterSubscriber, 
+  type ContactMessage, type InsertContactMessage,
+  type Customer, type InsertCustomer,
+  type Product, type InsertProduct,
+  type Order, type InsertOrder,
+  type OrderItem, type InsertOrderItem,
+  users, newsletterSubscribers, contactMessages, customers, products, orders, orderItems
+} from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
+  // User operations
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
+  // Newsletter operations
   subscribeToNewsletter(subscriber: InsertNewsletterSubscriber): Promise<NewsletterSubscriber>;
   isEmailSubscribed(email: string): Promise<boolean>;
   
+  // Contact operations
   createContactMessage(message: InsertContactMessage): Promise<ContactMessage>;
   getContactMessages(): Promise<ContactMessage[]>;
+  
+  // Customer operations
+  getCustomer(id: string): Promise<Customer | undefined>;
+  getCustomerByEmail(email: string): Promise<Customer | undefined>;
+  createCustomer(customer: InsertCustomer): Promise<Customer>;
+  updateCustomer(id: string, customer: Partial<InsertCustomer>): Promise<Customer>;
+  getAllCustomers(): Promise<Customer[]>;
+  
+  // Product operations
+  getProduct(id: string): Promise<Product | undefined>;
+  getProducts(): Promise<Product[]>;
+  getFeaturedProducts(): Promise<Product[]>;
+  getProductsByCategory(category: string): Promise<Product[]>;
+  createProduct(product: InsertProduct): Promise<Product>;
+  updateProduct(id: string, product: Partial<InsertProduct>): Promise<Product>;
+  deleteProduct(id: string): Promise<boolean>;
+  
+  // Order operations
+  getOrder(id: string): Promise<Order | undefined>;
+  getOrdersByCustomer(customerId: string): Promise<Order[]>;
+  createOrder(order: InsertOrder): Promise<Order>;
+  updateOrderStatus(id: string, status: string): Promise<Order>;
+  
+  // Order item operations
+  getOrderItems(orderId: string): Promise<OrderItem[]>;
+  createOrderItem(orderItem: InsertOrderItem): Promise<OrderItem>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private newsletterSubscribers: Map<string, NewsletterSubscriber>;
-  private contactMessages: Map<string, ContactMessage>;
 
-  constructor() {
-    this.users = new Map();
-    this.newsletterSubscribers = new Map();
-    this.contactMessages = new Map();
-  }
-
+// Database Storage Implementation
+export class DatabaseStorage implements IStorage {
+  // User operations
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
   }
 
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
+  // Newsletter operations
   async subscribeToNewsletter(insertSubscriber: InsertNewsletterSubscriber): Promise<NewsletterSubscriber> {
-    const id = randomUUID();
-    const subscriber: NewsletterSubscriber = { 
-      ...insertSubscriber, 
-      id,
-      subscribedAt: new Date()
-    };
-    this.newsletterSubscribers.set(id, subscriber);
+    const [subscriber] = await db.insert(newsletterSubscribers).values(insertSubscriber).returning();
     return subscriber;
   }
 
   async isEmailSubscribed(email: string): Promise<boolean> {
-    return Array.from(this.newsletterSubscribers.values()).some(
-      (subscriber) => subscriber.email === email,
-    );
+    const [subscriber] = await db.select().from(newsletterSubscribers).where(eq(newsletterSubscribers.email, email));
+    return !!subscriber;
   }
 
+  // Contact operations
   async createContactMessage(insertMessage: InsertContactMessage): Promise<ContactMessage> {
-    const id = randomUUID();
-    const message: ContactMessage = { 
-      ...insertMessage, 
-      id,
-      createdAt: new Date()
-    };
-    this.contactMessages.set(id, message);
+    const [message] = await db.insert(contactMessages).values(insertMessage).returning();
     return message;
   }
 
   async getContactMessages(): Promise<ContactMessage[]> {
-    return Array.from(this.contactMessages.values()).sort(
-      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-    );
+    return await db.select().from(contactMessages).orderBy(desc(contactMessages.createdAt));
+  }
+
+  // Customer operations
+  async getCustomer(id: string): Promise<Customer | undefined> {
+    const [customer] = await db.select().from(customers).where(eq(customers.id, id));
+    return customer;
+  }
+
+  async getCustomerByEmail(email: string): Promise<Customer | undefined> {
+    const [customer] = await db.select().from(customers).where(eq(customers.email, email));
+    return customer;
+  }
+
+  async createCustomer(insertCustomer: InsertCustomer): Promise<Customer> {
+    const [customer] = await db.insert(customers).values(insertCustomer).returning();
+    return customer;
+  }
+
+  async updateCustomer(id: string, updateCustomer: Partial<InsertCustomer>): Promise<Customer> {
+    const [customer] = await db.update(customers).set({ ...updateCustomer, updatedAt: new Date() }).where(eq(customers.id, id)).returning();
+    return customer;
+  }
+
+  async getAllCustomers(): Promise<Customer[]> {
+    return await db.select().from(customers).orderBy(desc(customers.createdAt));
+  }
+
+  // Product operations
+  async getProduct(id: string): Promise<Product | undefined> {
+    const [product] = await db.select().from(products).where(eq(products.id, id));
+    return product;
+  }
+
+  async getProducts(): Promise<Product[]> {
+    return await db.select().from(products).where(eq(products.isActive, true)).orderBy(desc(products.createdAt));
+  }
+
+  async getFeaturedProducts(): Promise<Product[]> {
+    return await db.select().from(products).where(eq(products.isFeatured, true));
+  }
+
+  async getProductsByCategory(category: string): Promise<Product[]> {
+    return await db.select().from(products).where(eq(products.category, category));
+  }
+
+  async createProduct(insertProduct: InsertProduct): Promise<Product> {
+    const [product] = await db.insert(products).values(insertProduct).returning();
+    return product;
+  }
+
+  async updateProduct(id: string, updateProduct: Partial<InsertProduct>): Promise<Product> {
+    const [product] = await db.update(products).set({ ...updateProduct, updatedAt: new Date() }).where(eq(products.id, id)).returning();
+    return product;
+  }
+
+  async deleteProduct(id: string): Promise<boolean> {
+    const result = await db.update(products).set({ isActive: false }).where(eq(products.id, id));
+    return result.rowCount !== null && result.rowCount > 0;
+  }
+
+  // Order operations
+  async getOrder(id: string): Promise<Order | undefined> {
+    const [order] = await db.select().from(orders).where(eq(orders.id, id));
+    return order;
+  }
+
+  async getOrdersByCustomer(customerId: string): Promise<Order[]> {
+    return await db.select().from(orders).where(eq(orders.customerId, customerId)).orderBy(desc(orders.createdAt));
+  }
+
+  async createOrder(insertOrder: InsertOrder): Promise<Order> {
+    const [order] = await db.insert(orders).values(insertOrder).returning();
+    return order;
+  }
+
+  async updateOrderStatus(id: string, status: string): Promise<Order> {
+    const [order] = await db.update(orders).set({ status, updatedAt: new Date() }).where(eq(orders.id, id)).returning();
+    return order;
+  }
+
+  // Order item operations
+  async getOrderItems(orderId: string): Promise<OrderItem[]> {
+    return await db.select().from(orderItems).where(eq(orderItems.orderId, orderId));
+  }
+
+  async createOrderItem(insertOrderItem: InsertOrderItem): Promise<OrderItem> {
+    const [orderItem] = await db.insert(orderItems).values(insertOrderItem).returning();
+    return orderItem;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

@@ -38,12 +38,18 @@ The backend is built with Express.js and follows a RESTful API design:
 The backend uses a repository pattern with the `IStorage` interface, making it easy to swap between in-memory storage (current) and database implementations.
 
 ### Data Storage Solutions
-Currently uses in-memory storage for development with plans for PostgreSQL migration:
+Uses PostgreSQL database with comprehensive e-commerce schema:
 
-- **MemStorage class** implements the storage interface for development
-- **Drizzle ORM** configured for PostgreSQL with schema definitions in `/shared/schema.ts`
-- **Database schemas** defined for users, newsletter subscribers, and contact messages
-- **Neon Database** integration configured but not yet implemented
+- **DatabaseStorage class** implements full database operations using Drizzle ORM
+- **Comprehensive database schema** in `/shared/schema.ts` including:
+  - **Users table** for basic user authentication
+  - **Customers table** with detailed customer information (name, contact, address, preferences)
+  - **Products table** with full e-commerce product details (pricing, inventory, categories, images)
+  - **Orders table** for order management and tracking
+  - **Order Items table** for individual products within orders
+  - **Newsletter subscribers** and **contact messages** for marketing
+- **Relational database design** with proper foreign keys and relationships
+- **Neon PostgreSQL database** fully configured and operational
 
 ### Design System and Styling
 The application implements a Gen Z-focused design system:
