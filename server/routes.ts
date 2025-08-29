@@ -10,6 +10,8 @@ import {
   insertOrderItemSchema
 } from "@shared/schema";
 import { z } from "zod";
+import bcrypt from 'bcryptjs';
+import { randomBytes } from 'crypto';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -57,6 +59,208 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(403).json({ message: "Admin access required" });
     }
   };
+
+  // Customer authentication middleware
+  const requireAuth = (req: any, res: any, next: any) => {
+    if (req.session?.customerId) {
+      next();
+    } else {
+      res.status(401).json({ message: "Authentication required" });
+    }
+  };
+
+  // Customer authentication endpoints
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const { firstName, lastName, email, password, phone, address, city, country } = req.body;
+      
+      // Validation
+      if (!firstName || !lastName || !email || !password) {
+        return res.status(400).json({ message: "필수 정보를 모두 입력해주세요." });
+      }
+      
+      if (password.length < 6) {
+        return res.status(400).json({ message: "비밀번호는 최소 6자 이상이어야 합니다." });
+      }
+      
+      // Check if email already exists
+      const existingCustomer = await storage.getCustomerByEmail(email);
+      if (existingCustomer) {
+        return res.status(400).json({ message: "이미 사용 중인 이메일입니다." });
+      }
+      
+      // Hash password
+      const hashedPassword = await bcrypt.hash(password, 10);
+      
+      // Create customer
+      const customerData = {
+        firstName,
+        lastName,
+        email,
+        password: hashedPassword,
+        phone: phone || null,
+        address: address || null,
+        city: city || null,
+        country: country || "Philippines"
+      };
+      
+      const customer = await storage.createCustomer(customerData);
+      
+      // Remove password from response
+      const { password: _, ...customerWithoutPassword } = customer;
+      
+      res.status(201).json({ 
+        message: "회원가입이 완료되었습니다.", 
+        customer: customerWithoutPassword 
+      });
+    } catch (error) {
+      console.error('Registration error:', error);
+      res.status(500).json({ message: "회원가입에 실패했습니다." });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: "이메일과 비밀번호를 입력해주세요." });
+      }
+      
+      const customer = await storage.authenticateCustomer(email, password);
+      if (!customer) {
+        return res.status(401).json({ message: "이메일 또는 비밀번호가 올바르지 않습니다." });
+      }
+      
+      // Set session
+      (req as any).session.customerId = customer.id;
+      
+      // Remove password from response
+      const { password: _, ...customerWithoutPassword } = customer;
+      
+      res.json({ 
+        message: "로그인에 성공했습니다.", 
+        customer: customerWithoutPassword 
+      });
+    } catch (error) {
+      console.error('Login error:', error);
+      res.status(500).json({ message: "로그인에 실패했습니다." });
+    }
+  });
+
+  app.get("/api/auth/user", requireAuth, async (req, res) => {
+    try {
+      const customerId = (req as any).session.customerId;
+      const customer = await storage.getCustomer(customerId);
+      
+      if (!customer) {
+        return res.status(404).json({ message: "사용자를 찾을 수 없습니다." });
+      }
+      
+      // Remove password from response
+      const { password: _, ...customerWithoutPassword } = customer;
+      
+      res.json(customerWithoutPassword);
+    } catch (error) {
+      console.error('Get user error:', error);
+      res.status(500).json({ message: "사용자 정보를 가져오는데 실패했습니다." });
+    }
+  });
+
+  app.post("/api/auth/logout", async (req, res) => {
+    try {
+      (req as any).session.customerId = null;
+      res.json({ message: "로그아웃되었습니다." });
+    } catch (error) {
+      res.status(500).json({ message: "로그아웃에 실패했습니다." });
+    }
+  });
+
+  app.post("/api/auth/forgot-password", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "이메일을 입력해주세요." });
+      }
+      
+      const customer = await storage.getCustomerByEmail(email);
+      if (!customer) {
+        // For security, don't reveal if email exists
+        return res.json({ message: "비밀번호 재설정 링크가 이메일로 전송되었습니다." });
+      }
+      
+      // Generate reset token (6-digit code)
+      const resetToken = Math.floor(100000 + Math.random() * 900000).toString();
+      const expiry = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+      
+      await storage.setResetToken(email, resetToken, expiry);
+      
+      // TODO: In production, send email with reset token
+      // For demo purposes, we'll just log it
+      console.log(`Reset code for ${email}: ${resetToken}`);
+      
+      res.json({ 
+        message: "비밀번호 재설정 코드가 이메일로 전송되었습니다.",
+        // Only for demo - remove in production
+        resetCode: resetToken
+      });
+    } catch (error) {
+      console.error('Forgot password error:', error);
+      res.status(500).json({ message: "비밀번호 재설정 요청에 실패했습니다." });
+    }
+  });
+
+  app.post("/api/auth/verify-reset-code", async (req, res) => {
+    try {
+      const { email, code } = req.body;
+      
+      if (!email || !code) {
+        return res.status(400).json({ message: "이메일과 인증 코드를 입력해주세요." });
+      }
+      
+      const customer = await storage.getCustomerByResetToken(code);
+      if (!customer || customer.email !== email) {
+        return res.status(400).json({ message: "인증 코드가 올바르지 않거나 만료되었습니다." });
+      }
+      
+      res.json({ message: "인증 코드가 확인되었습니다." });
+    } catch (error) {
+      console.error('Verify reset code error:', error);
+      res.status(500).json({ message: "인증 코드 확인에 실패했습니다." });
+    }
+  });
+
+  app.post("/api/auth/reset-password", async (req, res) => {
+    try {
+      const { email, code, newPassword } = req.body;
+      
+      if (!email || !code || !newPassword) {
+        return res.status(400).json({ message: "모든 정보를 입력해주세요." });
+      }
+      
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "비밀번호는 최소 6자 이상이어야 합니다." });
+      }
+      
+      const customer = await storage.getCustomerByResetToken(code);
+      if (!customer || customer.email !== email) {
+        return res.status(400).json({ message: "인증 코드가 올바르지 않거나 만료되었습니다." });
+      }
+      
+      // Hash new password
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      
+      // Update password and clear reset token
+      await storage.updateCustomer(customer.id, { password: hashedPassword });
+      await storage.clearResetToken(customer.id);
+      
+      res.json({ message: "비밀번호가 성공적으로 재설정되었습니다." });
+    } catch (error) {
+      console.error('Reset password error:', error);
+      res.status(500).json({ message: "비밀번호 재설정에 실패했습니다." });
+    }
+  });
 
   // Newsletter subscription endpoint
   app.post("/api/newsletter/subscribe", async (req, res) => {

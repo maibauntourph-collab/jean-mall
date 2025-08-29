@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth, useLogout } from '@/hooks/useAuth';
 import { 
   ShoppingCart, 
   Package, 
@@ -15,7 +17,10 @@ import {
   Star,
   Heart,
   Plus,
-  Minus
+  Minus,
+  User,
+  LogIn,
+  LogOut
 } from 'lucide-react';
 
 interface Product {
@@ -159,19 +164,8 @@ export default function Shop() {
               </p>
             </div>
             
-            {/* Cart Summary */}
-            <div className="flex items-center gap-4">
-              {cart.length > 0 && (
-                <div className="bg-gradient-to-r from-orange-500 to-amber-500 text-white px-4 py-2 rounded-lg">
-                  <div className="flex items-center gap-2">
-                    <ShoppingCart className="w-5 h-5" />
-                    <span className="font-semibold">
-                      {getTotalCartItems()}개 · ₱{getTotalCartValue().toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
+            {/* User Actions & Cart Summary */}
+            <UserAuthSection cart={cart} getTotalCartItems={getTotalCartItems} getTotalCartValue={getTotalCartValue} />
           </div>
 
           {/* Filters and Controls */}
@@ -536,5 +530,83 @@ function ProductCard({ product, viewMode, onAddToCart }: ProductCardProps) {
         </Button>
       </CardContent>
     </Card>
+  );
+}
+
+interface UserAuthSectionProps {
+  cart: CartItem[];
+  getTotalCartItems: () => number;
+  getTotalCartValue: () => number;
+}
+
+function UserAuthSection({ cart, getTotalCartItems, getTotalCartValue }: UserAuthSectionProps) {
+  const { customer, isLoading, isAuthenticated } = useAuth();
+  const logoutMutation = useLogout();
+
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
+
+  return (
+    <div className="flex items-center gap-4">
+      {/* User Authentication */}
+      <div className="flex items-center gap-2">
+        {isLoading ? (
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 animate-spin rounded-full border-2 border-orange-500 border-t-transparent"></div>
+            <span className="text-sm text-gray-600">확인 중...</span>
+          </div>
+        ) : isAuthenticated && customer ? (
+          <div className="flex items-center gap-3">
+            <div className="text-sm">
+              <div className="font-semibold text-gray-900 dark:text-white">
+                {customer.firstName} {customer.lastName}
+              </div>
+              <div className="text-gray-600 dark:text-gray-400 text-xs">
+                {customer.email}
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleLogout}
+              disabled={logoutMutation.isPending}
+              className="flex items-center gap-2"
+              data-testid="button-logout"
+            >
+              <LogOut className="w-4 h-4" />
+              {logoutMutation.isPending ? '로그아웃 중...' : '로그아웃'}
+            </Button>
+          </div>
+        ) : (
+          <>
+            <Link href="/auth/login">
+              <Button variant="outline" size="sm" className="flex items-center gap-2">
+                <LogIn className="w-4 h-4" />
+                로그인
+              </Button>
+            </Link>
+            <Link href="/auth/register">
+              <Button size="sm" className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600">
+                <User className="w-4 h-4 mr-2" />
+                회원가입
+              </Button>
+            </Link>
+          </>
+        )}
+      </div>
+      
+      {/* Cart Summary */}
+      {cart.length > 0 && (
+        <div className="bg-gradient-to-r from-orange-500 to-amber-500 text-white px-4 py-2 rounded-lg">
+          <div className="flex items-center gap-2">
+            <ShoppingCart className="w-5 h-5" />
+            <span className="font-semibold">
+              {getTotalCartItems()}개 · ₱{getTotalCartValue().toFixed(2)}
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

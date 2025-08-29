@@ -33,6 +33,12 @@ export interface IStorage {
   updateCustomer(id: string, customer: Partial<InsertCustomer>): Promise<Customer>;
   getAllCustomers(): Promise<Customer[]>;
   
+  // Customer authentication operations
+  authenticateCustomer(email: string, password: string): Promise<Customer | null>;
+  setResetToken(email: string, token: string, expiry: Date): Promise<Customer | null>;
+  getCustomerByResetToken(token: string): Promise<Customer | null>;
+  clearResetToken(customerId: string): Promise<Customer | null>;
+  
   // Product operations
   getProduct(id: string): Promise<Product | undefined>;
   getProducts(): Promise<Product[]>;
@@ -113,6 +119,66 @@ export class DatabaseStorage implements IStorage {
 
   async updateCustomer(id: string, updateCustomer: Partial<InsertCustomer>): Promise<Customer> {
     const [customer] = await db.update(customers).set({ ...updateCustomer, updatedAt: new Date() }).where(eq(customers.id, id)).returning();
+    return customer;
+  }
+
+  // Customer authentication operations
+  async authenticateCustomer(email: string, password: string): Promise<Customer | null> {
+    const bcrypt = await import('bcryptjs');
+    const customer = await this.getCustomerByEmail(email);
+    if (!customer || !customer.password) {
+      return null;
+    }
+    
+    const isValid = await bcrypt.compare(password, customer.password);
+    return isValid ? customer : null;
+  }
+
+  async setResetToken(email: string, token: string, expiry: Date): Promise<Customer | null> {
+    const customer = await this.getCustomerByEmail(email);
+    if (!customer) {
+      return null;
+    }
+    
+    const [updatedCustomer] = await db.update(customers)
+      .set({ 
+        resetToken: token, 
+        resetTokenExpiry: expiry, 
+        updatedAt: new Date() 
+      })
+      .where(eq(customers.id, customer.id))
+      .returning();
+    
+    return updatedCustomer;
+  }
+
+  async getCustomerByResetToken(token: string): Promise<Customer | null> {
+    const [customer] = await db.select()
+      .from(customers)
+      .where(eq(customers.resetToken, token));
+    
+    if (!customer || !customer.resetTokenExpiry) {
+      return null;
+    }
+    
+    // Check if token is expired
+    if (customer.resetTokenExpiry < new Date()) {
+      return null;
+    }
+    
+    return customer;
+  }
+
+  async clearResetToken(customerId: string): Promise<Customer | null> {
+    const [customer] = await db.update(customers)
+      .set({ 
+        resetToken: null, 
+        resetTokenExpiry: null, 
+        updatedAt: new Date() 
+      })
+      .where(eq(customers.id, customerId))
+      .returning();
+    
     return customer;
   }
 

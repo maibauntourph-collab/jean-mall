@@ -32,6 +32,7 @@ export const customers = pgTable("customers", {
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
   email: text("email").notNull().unique(),
+  password: text("password").notNull(),
   phone: text("phone"),
   address: text("address"),
   city: text("city"),
@@ -40,6 +41,9 @@ export const customers = pgTable("customers", {
   dateOfBirth: timestamp("date_of_birth"),
   gender: text("gender"),
   preferredSize: text("preferred_size"),
+  resetToken: text("reset_token"),
+  resetTokenExpiry: timestamp("reset_token_expiry"),
+  isEmailVerified: boolean("is_email_verified").notNull().default(false),
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
   updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
 });
