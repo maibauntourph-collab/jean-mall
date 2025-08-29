@@ -1,3 +1,5 @@
+import { Link } from "wouter";
+
 export default function FeaturedProducts() {
   const products = [
     {
@@ -52,9 +54,11 @@ export default function FeaturedProducts() {
                 <div className="absolute bottom-6 left-6 right-6 text-white transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 opacity-0 group-hover:opacity-100">
                   <h3 className="text-2xl font-bold mb-2" data-testid={`product-title-${product.id}`}>{product.title}</h3>
                   <p className="text-sm mb-4" data-testid={`product-description-${product.id}`}>{product.description}</p>
-                  <button className="gradient-bg-static text-foreground px-8 py-3 rounded-xl font-black text-sm hover:scale-110 transition-transform duration-300 text-impact" data-testid={`product-button-${product.id}`}>
-                    {product.buttonText}
-                  </button>
+                  <Link href="/shop">
+                    <button className="gradient-bg-static text-foreground px-8 py-3 rounded-xl font-black text-sm hover:scale-110 transition-transform duration-300 text-impact" data-testid={`product-button-${product.id}`}>
+                      {product.buttonText}
+                    </button>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -62,9 +66,11 @@ export default function FeaturedProducts() {
         </div>
 
         <div className="text-center mt-16">
-          <button className="border-2 border-primary text-primary px-16 py-5 rounded-2xl font-black text-xl hover:bg-primary hover:text-primary-foreground transition-all duration-500 hover:scale-110 pulse-animation text-impact" data-testid="button-view-all-products">
-            VIEW ALL PRODUCTS
-          </button>
+          <Link href="/shop">
+            <button className="border-2 border-primary text-primary px-16 py-5 rounded-2xl font-black text-xl hover:bg-primary hover:text-primary-foreground transition-all duration-500 hover:scale-110 pulse-animation text-impact" data-testid="button-view-all-products">
+              VIEW ALL PRODUCTS
+            </button>
+          </Link>
         </div>
       </div>
     </section>
