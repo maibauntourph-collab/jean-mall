@@ -13,6 +13,51 @@ import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
+  // Admin authentication
+  app.post("/api/admin/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      // Simple hardcoded admin credentials
+      if (username === "citrinee" && password === "phantom1714") {
+        // Set admin session
+        (req as any).session.isAdmin = true;
+        res.json({ message: "Admin login successful", isAdmin: true });
+      } else {
+        res.status(401).json({ message: "Invalid admin credentials" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Admin login failed" });
+    }
+  });
+
+  app.get("/api/admin/status", async (req, res) => {
+    try {
+      const isAdmin = (req as any).session?.isAdmin || false;
+      res.json({ isAdmin });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to check admin status" });
+    }
+  });
+
+  app.post("/api/admin/logout", async (req, res) => {
+    try {
+      (req as any).session.isAdmin = false;
+      res.json({ message: "Admin logout successful" });
+    } catch (error) {
+      res.status(500).json({ message: "Admin logout failed" });
+    }
+  });
+
+  // Admin middleware
+  const requireAdmin = (req: any, res: any, next: any) => {
+    if (req.session?.isAdmin) {
+      next();
+    } else {
+      res.status(403).json({ message: "Admin access required" });
+    }
+  };
+
   // Newsletter subscription endpoint
   app.post("/api/newsletter/subscribe", async (req, res) => {
     try {
@@ -51,12 +96,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get contact messages (for admin purposes)
-  app.get("/api/contact/messages", async (req, res) => {
+  app.get("/api/contact/messages", requireAdmin, async (req, res) => {
     try {
       const messages = await storage.getContactMessages();
       res.json(messages);
     } catch (error) {
       res.status(500).json({ message: "Failed to retrieve messages" });
+    }
+  });
+
+  // Admin-only routes
+  app.get("/api/admin/orders", requireAdmin, async (req, res) => {
+    try {
+      const orders = await storage.getAllOrders();
+      res.json(orders);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to retrieve orders" });
+    }
+  });
+
+  app.get("/api/admin/customers", requireAdmin, async (req, res) => {
+    try {
+      const customers = await storage.getAllCustomers();
+      res.json(customers);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to retrieve customers" });
     }
   });
 
@@ -213,17 +277,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { orderData, items } = req.body;
       
+      // Check inventory availability for all items first
+      if (items && items.length > 0) {
+        for (const item of items) {
+          const product = await storage.getProduct(item.productId);
+          if (!product) {
+            return res.status(400).json({ message: `Product not found: ${item.productName}` });
+          }
+          if (product.stockQuantity < item.quantity) {
+            return res.status(400).json({ 
+              message: `Insufficient stock for ${product.name}. Available: ${product.stockQuantity}, Requested: ${item.quantity}` 
+            });
+          }
+        }
+      }
+      
       // Generate order number
       const orderNumber = `JC${Date.now()}`;
       const validatedOrderData = insertOrderSchema.parse({ ...orderData, orderNumber });
       
       const order = await storage.createOrder(validatedOrderData);
       
-      // Create order items
+      // Create order items and update inventory
       if (items && items.length > 0) {
         for (const item of items) {
           const validatedItem = insertOrderItemSchema.parse({ ...item, orderId: order.id });
           await storage.createOrderItem(validatedItem);
+          
+          // Update product inventory by reducing stock quantity
+          const product = await storage.getProduct(item.productId);
+          if (product) {
+            const newStock = product.stockQuantity - item.quantity;
+            await storage.updateProductInventory(item.productId, newStock);
+          }
         }
       }
       
@@ -232,6 +318,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Invalid order data", errors: error.errors });
       } else {
+        console.error('Order creation error:', error);
         res.status(500).json({ message: "Failed to create order" });
       }
     }

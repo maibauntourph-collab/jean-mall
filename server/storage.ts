@@ -45,8 +45,10 @@ export interface IStorage {
   // Order operations
   getOrder(id: string): Promise<Order | undefined>;
   getOrdersByCustomer(customerId: string): Promise<Order[]>;
+  getAllOrders(): Promise<Order[]>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrderStatus(id: string, status: string): Promise<Order>;
+  updateProductInventory(id: string, quantity: number): Promise<Product>;
   
   // Order item operations
   getOrderItems(orderId: string): Promise<OrderItem[]>;
@@ -161,6 +163,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(orders).where(eq(orders.customerId, customerId)).orderBy(desc(orders.createdAt));
   }
 
+  async getAllOrders(): Promise<Order[]> {
+    return await db.select().from(orders).orderBy(desc(orders.createdAt));
+  }
+
   async createOrder(insertOrder: InsertOrder): Promise<Order> {
     const [order] = await db.insert(orders).values(insertOrder).returning();
     return order;
@@ -179,6 +185,11 @@ export class DatabaseStorage implements IStorage {
   async createOrderItem(insertOrderItem: InsertOrderItem): Promise<OrderItem> {
     const [orderItem] = await db.insert(orderItems).values(insertOrderItem).returning();
     return orderItem;
+  }
+
+  async updateProductInventory(id: string, quantity: number): Promise<Product> {
+    const [product] = await db.update(products).set({ stockQuantity: quantity, updatedAt: new Date() }).where(eq(products.id, id)).returning();
+    return product;
   }
 }
 
