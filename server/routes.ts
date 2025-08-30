@@ -563,8 +563,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const customerId = (req as any).session.customerId;
       console.log('Fetching orders for customerId:', customerId);
       
+      if (!customerId) {
+        console.log('No customerId in session');
+        return res.status(404).json({ message: "Order not found" });
+      }
+      
       const orders = await storage.getOrdersWithDetails(customerId);
       console.log('Found orders:', orders.length);
+      console.log('Orders data:', JSON.stringify(orders, null, 2));
       
       // 주문이 없어도 빈 배열 반환 (404가 아님)
       res.json(orders);

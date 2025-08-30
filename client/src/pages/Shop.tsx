@@ -577,6 +577,17 @@ function UserAuthSection() {
                   주문내역
                 </Button>
               </Link>
+              <Link href="/wishlist">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center gap-2"
+                  data-testid="button-wishlist"
+                >
+                  <Heart className="w-4 h-4" />
+                  찜상품
+                </Button>
+              </Link>
               <Button
                 variant="outline"
                 size="sm"
