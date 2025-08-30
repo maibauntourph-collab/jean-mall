@@ -630,13 +630,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Valid amount is required" });
       }
 
-      // PHP를 USD로 환산 (대략 1 USD = 57 PHP)
-      const phpToUsdRate = 57;
-      const amountInUSD = amount / phpToUsdRate;
-      const minimumUSDAmount = 0.50;
+      // Stripe PHP 최소 금액이 불안정하므로 안전한 기준점 사용
+      // ₱30 미만은 모두 USD로 처리
+      const minimumPHPAmount = 30.00;
       
-      if (amountInUSD < minimumUSDAmount) {
-        // 너무 작은 금액은 USD 최소 금액으로 처리
+      if (amount < minimumPHPAmount) {
+        // 작은 금액은 USD로 처리 (최소 50센트)
         const paymentIntent = await stripe.paymentIntents.create({
           amount: 50, // 50센트
           currency: "usd",
