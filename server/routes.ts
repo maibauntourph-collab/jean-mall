@@ -630,19 +630,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Valid amount is required" });
       }
 
+      // Stripe 최소 금액: 50센트 (약 ₱26)
+      const minimumUSDCents = 50;
+      const amountInCents = Math.round(amount * 100);
+      
+      if (amountInCents < minimumUSDCents) {
+        // 너무 작은 금액은 USD로 처리
+        const paymentIntent = await stripe.paymentIntents.create({
+          amount: minimumUSDCents, // 최소 50센트
+          currency: "usd",
+          automatic_payment_methods: {
+            enabled: true,
+          },
+        });
 
-      const paymentIntent = await stripe.paymentIntents.create({
-        amount: Math.round(amount * 100), // 센트 단위로 변환
-        currency: "php", // 필리핀 페소
-        automatic_payment_methods: {
-          enabled: true,
-        },
-      });
+        res.json({ 
+          clientSecret: paymentIntent.client_secret,
+          paymentIntentId: paymentIntent.id,
+          actualAmount: amount,
+          chargedAmount: 0.50, // 50센트
+          currency: "USD"
+        });
+      } else {
+        const paymentIntent = await stripe.paymentIntents.create({
+          amount: amountInCents,
+          currency: "php",
+          automatic_payment_methods: {
+            enabled: true,
+          },
+        });
 
-      res.json({ 
-        clientSecret: paymentIntent.client_secret,
-        paymentIntentId: paymentIntent.id
-      });
+        res.json({ 
+          clientSecret: paymentIntent.client_secret,
+          paymentIntentId: paymentIntent.id,
+          actualAmount: amount,
+          chargedAmount: amount,
+          currency: "PHP"
+        });
+      }
     } catch (error: any) {
       console.error('Payment intent creation error:', error);
       res.status(500).json({ 

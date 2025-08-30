@@ -349,6 +349,15 @@ export default function Checkout() {
         });
         const data = await response.json();
         setClientSecret(data.clientSecret);
+        
+        // 작은 금액일 때 USD로 처리되는 경우 사용자에게 알림
+        if (data.currency === "USD" && data.actualAmount !== data.chargedAmount) {
+          toast({
+            title: "결제 통화 변경",
+            description: `작은 금액(₱${data.actualAmount.toFixed(2)})은 USD $${data.chargedAmount}로 처리됩니다.`,
+            variant: "default",
+          });
+        }
       } catch (error: any) {
         console.error('결제 Intent 생성 실패:', error);
         
