@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'wouter';
+import { useLocation, Link } from 'wouter';
 import { useStripe, useElements, PaymentElement, Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import { Button } from '@/components/ui/button';
@@ -9,8 +9,10 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
+import { useCart } from '@/contexts/CartContext';
 import { apiRequest } from '@/lib/queryClient';
-import { ArrowLeft, CreditCard, MapPin, User, Phone } from 'lucide-react';
+import { ArrowLeft, CreditCard, MapPin, User, Phone, LogIn, ShoppingBag } from 'lucide-react';
+import type { CartItem } from '@/contexts/CartContext';
 
 // Stripe 설정
 if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
@@ -18,15 +20,7 @@ if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
 }
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 
-interface CartItem {
-  productId: string;
-  productName: string;
-  quantity: number;
-  size?: string;
-  color?: string;
-  price: number;
-  imageUrl: string;
-}
+// CartItem은 이제 전역 Context에서 import됨
 
 interface CustomerInfo {
   firstName: string;
@@ -325,33 +319,8 @@ const CheckoutForm = ({ cart, onSuccess }: { cart: CartItem[], onSuccess: () => 
 export default function Checkout() {
   const [, navigate] = useLocation();
   const { isAuthenticated } = useAuth();
+  const { cart, clearCart } = useCart();
   const [clientSecret, setClientSecret] = useState("");
-  const [cart, setCart] = useState<CartItem[]>([]);
-
-  // 인증 확인
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate('/auth/login');
-      return;
-    }
-  }, [isAuthenticated, navigate]);
-
-  // 장바구니 데이터 가져오기 (실제로는 전역 상태나 localStorage에서 가져와야 함)
-  useEffect(() => {
-    // 임시 장바구니 데이터 - 실제로는 Shop 컴포넌트의 cart 상태를 전역으로 관리해야 함
-    const mockCart: CartItem[] = [
-      {
-        productId: "1",
-        productName: "Premium Streetwear Hoodie",
-        quantity: 1,
-        size: "M",
-        color: "Black",
-        price: 2599.00,
-        imageUrl: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2340&q=80"
-      }
-    ];
-    setCart(mockCart);
-  }, []);
 
   // 결제 Intent 생성
   useEffect(() => {
@@ -375,11 +344,82 @@ export default function Checkout() {
   }, [cart]);
 
   const handleSuccess = () => {
+    clearCart(); // 결제 성공 후 장바구니 비우기
     navigate('/checkout/success');
   };
 
+  // 인증되지 않은 사용자를 위한 UI
   if (!isAuthenticated) {
-    return null;
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-2xl mx-auto">
+          <div className="mb-6">
+            <Button 
+              variant="ghost" 
+              onClick={() => navigate('/shop')}
+              className="flex items-center gap-2"
+              data-testid="button-back-to-shop"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              쇼핑 계속하기
+            </Button>
+          </div>
+
+          <Card className="text-center p-8">
+            <CardHeader>
+              <div className="flex justify-center mb-4">
+                <LogIn className="w-16 h-16 text-orange-500" />
+              </div>
+              <CardTitle className="text-2xl mb-2">
+                로그인이 필요합니다
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <p className="text-gray-600">
+                결제를 진행하려면 먼저 로그인해주세요.
+              </p>
+              
+              {cart.length > 0 && (
+                <div className="bg-orange-50 p-4 rounded-lg">
+                  <div className="flex items-center gap-2 text-orange-700 mb-2">
+                    <ShoppingBag className="w-5 h-5" />
+                    <span className="font-semibold">
+                      장바구니에 {cart.length}개 상품이 담겨있습니다
+                    </span>
+                  </div>
+                  <p className="text-sm text-orange-600">
+                    로그인 후 바로 결제를 진행할 수 있습니다.
+                  </p>
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="/auth/login">
+                  <Button 
+                    className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 flex items-center gap-2"
+                    data-testid="button-login"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    로그인하기
+                  </Button>
+                </Link>
+                
+                <Link href="/auth/register">
+                  <Button 
+                    variant="outline" 
+                    className="flex items-center gap-2"
+                    data-testid="button-register"
+                  >
+                    <User className="w-4 h-4" />
+                    회원가입
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
   }
 
   if (cart.length === 0) {

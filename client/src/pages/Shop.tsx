@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
+import { useCart } from '@/contexts/CartContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -47,21 +48,14 @@ interface Product {
   updatedAt: string;
 }
 
-interface CartItem {
-  product: Product;
-  quantity: number;
-  selectedSize?: string;
-  selectedColor?: string;
-}
-
 export default function Shop() {
   const { toast } = useToast();
   const { isHeaderVisible } = useScrollDirection();
   const [, navigate] = useLocation();
+  const { cart, addToCart, getTotalItems, getTotalValue } = useCart();
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('name');
-  const [cart, setCart] = useState<CartItem[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
@@ -99,25 +93,18 @@ export default function Shop() {
     return acc;
   }, {} as Record<string, Product[]>);
 
-  const addToCart = (product: Product, size?: string, color?: string) => {
-    const existingItemIndex = cart.findIndex(
-      item => item.product.id === product.id && 
-               item.selectedSize === size && 
-               item.selectedColor === color
-    );
+  const handleAddToCart = (product: Product, size?: string, color?: string) => {
+    const cartItem = {
+      productId: product.id,
+      productName: product.name,
+      quantity,
+      size,
+      color,
+      price: parseFloat(product.price),
+      imageUrl: product.imageUrls[0] || ''
+    };
 
-    if (existingItemIndex >= 0) {
-      const newCart = [...cart];
-      newCart[existingItemIndex].quantity += quantity;
-      setCart(newCart);
-    } else {
-      setCart([...cart, { 
-        product, 
-        quantity, 
-        selectedSize: size, 
-        selectedColor: color 
-      }]);
-    }
+    addToCart(cartItem);
 
     toast({
       title: "장바구니에 추가됨",
@@ -142,7 +129,7 @@ export default function Shop() {
   };
 
   const getTotalCartValue = () => {
-    return cart.reduce((total, item) => total + (parseFloat(item.product.price) * item.quantity), 0);
+    return cart.reduce((total, item) => total + (item.price * item.quantity), 0);
   };
 
   if (isLoading) {
@@ -171,7 +158,7 @@ export default function Shop() {
             </div>
             
             {/* User Actions & Cart Summary */}
-            <UserAuthSection cart={cart} getTotalCartItems={getTotalCartItems} getTotalCartValue={getTotalCartValue} />
+            <UserAuthSection />
           </div>
 
           {/* Filters and Controls */}
@@ -250,7 +237,7 @@ export default function Shop() {
                         if (product.sizes.length > 0 || product.colors.length > 0) {
                           setSelectedProduct(product);
                         } else {
-                          addToCart(product);
+                          handleAddToCart(product);
                         }
                       }}
                     />
@@ -275,7 +262,7 @@ export default function Shop() {
                   if (product.sizes.length > 0 || product.colors.length > 0) {
                     setSelectedProduct(product);
                   } else {
-                    addToCart(product);
+                    handleAddToCart(product);
                   }
                 }}
               />
@@ -370,7 +357,7 @@ export default function Shop() {
                   취소
                 </Button>
                 <Button
-                  onClick={() => addToCart(selectedProduct, selectedSize, selectedColor)}
+                  onClick={() => handleAddToCart(selectedProduct, selectedSize, selectedColor)}
                   disabled={
                     (selectedProduct.sizes.length > 0 && !selectedSize) ||
                     (selectedProduct.colors.length > 0 && !selectedColor)
@@ -539,14 +526,10 @@ function ProductCard({ product, viewMode, onAddToCart }: ProductCardProps) {
   );
 }
 
-interface UserAuthSectionProps {
-  cart: CartItem[];
-  getTotalCartItems: () => number;
-  getTotalCartValue: () => number;
-}
-
-function UserAuthSection({ cart, getTotalCartItems, getTotalCartValue }: UserAuthSectionProps) {
+function UserAuthSection() {
+  const { cart, getTotalItems, getTotalValue } = useCart();
   const { customer, isLoading, isAuthenticated } = useAuth();
+  const [, navigate] = useLocation();
   const logoutMutation = useLogout();
 
   const handleLogout = () => {
@@ -619,13 +602,13 @@ function UserAuthSection({ cart, getTotalCartItems, getTotalCartValue }: UserAut
       {cart.length > 0 && (
         <div 
           className="bg-gradient-to-r from-orange-500 to-amber-500 text-white px-4 py-2 rounded-lg cursor-pointer hover:from-orange-600 hover:to-amber-600 transition-all duration-200"
-          onClick={() => window.location.href = '/checkout'}
+          onClick={() => navigate('/checkout')}
           data-testid="cart-summary-checkout"
         >
           <div className="flex items-center gap-2">
             <ShoppingCart className="w-5 h-5" />
             <span className="font-semibold">
-              {getTotalCartItems()}개 · ₱{getTotalCartValue().toFixed(2)}
+              {getTotalItems()}개 · ₱{getTotalValue().toFixed(2)}
             </span>
           </div>
         </div>
