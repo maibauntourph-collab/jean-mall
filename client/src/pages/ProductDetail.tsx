@@ -71,7 +71,7 @@ export default function ProductDetail() {
   const handleAddToCart = () => {
     if (!product) return;
 
-    if (product.sizes.length > 0 && !selectedSize) {
+    if (product.sizes && product.sizes.length > 0 && !selectedSize) {
       toast({
         title: "사이즈를 선택해주세요",
         variant: "destructive",
@@ -79,7 +79,7 @@ export default function ProductDetail() {
       return;
     }
 
-    if (product.colors.length > 0 && !selectedColor) {
+    if (product.colors && product.colors.length > 0 && !selectedColor) {
       toast({
         title: "색상을 선택해주세요",
         variant: "destructive",
@@ -94,7 +94,7 @@ export default function ProductDetail() {
       size: selectedSize || undefined,
       color: selectedColor || undefined,
       price: product.discountPrice || product.price,
-      imageUrl: product.images[0],
+      imageUrl: product.images && product.images.length > 0 ? product.images[0] : '',
     };
 
     addToCart(cartItem);
@@ -162,7 +162,7 @@ export default function ProductDetail() {
         <div className="space-y-4">
           <div className="relative aspect-square overflow-hidden rounded-lg">
             <img
-              src={product.images[selectedImageIndex]}
+              src={product.images && product.images.length > 0 ? product.images[selectedImageIndex] : ''}
               alt={product.name}
               className="w-full h-full object-cover transition-transform hover:scale-105"
             />
@@ -174,7 +174,7 @@ export default function ProductDetail() {
           </div>
           
           {/* 썸네일 이미지들 */}
-          {product.images.length > 1 && (
+          {product.images && product.images.length > 1 && (
             <div className="flex gap-2 overflow-x-auto">
               {product.images.map((image, index) => (
                 <button
@@ -237,7 +237,7 @@ export default function ProductDetail() {
           {/* 옵션 선택 */}
           <div className="space-y-4">
             {/* 사이즈 선택 */}
-            {product.sizes.length > 0 && (
+            {product.sizes && product.sizes.length > 0 && (
               <div>
                 <Label htmlFor="size" className="text-base font-medium">사이즈</Label>
                 <Select value={selectedSize} onValueChange={setSelectedSize}>
@@ -254,7 +254,7 @@ export default function ProductDetail() {
             )}
 
             {/* 색상 선택 */}
-            {product.colors.length > 0 && (
+            {product.colors && product.colors.length > 0 && (
               <div>
                 <Label htmlFor="color" className="text-base font-medium">색상</Label>
                 <Select value={selectedColor} onValueChange={setSelectedColor}>
