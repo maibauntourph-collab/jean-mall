@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -68,6 +69,7 @@ interface OrderWithDetails {
 
 export default function OrderHistory() {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const { customer, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const [selectedOrder, setSelectedOrder] = useState<string | null>(null);
@@ -87,8 +89,8 @@ export default function OrderHistory() {
     },
     onSuccess: () => {
       toast({
-        title: '반품 요청 완료',
-        description: '반품 요청이 성공적으로 접수되었습니다.',
+        title: t('toast.returnRequested'),
+        description: t('toast.returnRequestedDesc'),
       });
       queryClient.invalidateQueries({ queryKey: ['/api/orders/my-orders'] });
       setSelectedOrder(null);
@@ -97,7 +99,7 @@ export default function OrderHistory() {
     },
     onError: (error: Error) => {
       toast({
-        title: '반품 요청 실패',
+        title: t('toast.returnFailed'),
         description: error.message,
         variant: 'destructive',
       });
@@ -116,11 +118,11 @@ export default function OrderHistory() {
 
   const getOrderStatusBadge = (status: string) => {
     const statusConfig = {
-      pending: { label: '주문 대기', variant: 'outline' as const, icon: Clock, className: '' },
-      processing: { label: '처리 중', variant: 'default' as const, icon: Package, className: '' },
-      shipped: { label: '배송 중', variant: 'secondary' as const, icon: Truck, className: '' },
-      delivered: { label: '배송 완료', variant: 'default' as const, icon: CheckCircle, className: 'bg-green-500' },
-      cancelled: { label: '주문 취소', variant: 'destructive' as const, icon: XCircle, className: '' },
+      pending: { label: t('orders.statusPending'), variant: 'outline' as const, icon: Clock, className: '' },
+      processing: { label: t('orders.statusProcessing'), variant: 'default' as const, icon: Package, className: '' },
+      shipped: { label: t('orders.statusShipped'), variant: 'secondary' as const, icon: Truck, className: '' },
+      delivered: { label: t('orders.statusDelivered'), variant: 'default' as const, icon: CheckCircle, className: 'bg-green-500' },
+      cancelled: { label: t('orders.statusCancelled'), variant: 'destructive' as const, icon: XCircle, className: '' },
     };
 
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.pending;
@@ -317,13 +319,13 @@ export default function OrderHistory() {
                   <div className="border-t pt-4">
                     <h4 className="font-semibold mb-3 flex items-center gap-2">
                       <Box className="w-4 h-4" />
-                      주문 상품 ({order.orderItems.length}개)
+                      주문 상품 ({order.orderItems?.length || 0}개)
                     </h4>
                     <div className="space-y-3">
-                      {order.orderItems.map((item) => (
+                      {(order.orderItems || []).map((item) => (
                         <div key={item.id} className="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
                           <img
-                            src={item.product.imageUrls[0] || '/placeholder-image.jpg'}
+                            src={item.product?.imageUrls?.[0] || '/placeholder-image.jpg'}
                             alt={item.product.name}
                             className="w-16 h-16 object-cover rounded"
                           />
@@ -365,14 +367,14 @@ export default function OrderHistory() {
                   </div>
 
                   {/* Returns Section */}
-                  {order.returns.length > 0 && (
+                  {order.returns && order.returns.length > 0 && (
                     <div className="border-t pt-4">
                       <h4 className="font-semibold mb-3 flex items-center gap-2">
                         <RotateCcw className="w-4 h-4" />
                         반품 요청
                       </h4>
                       <div className="space-y-2">
-                        {order.returns.map((returnRequest) => (
+                        {(order.returns || []).map((returnRequest) => (
                           <div key={returnRequest.id} className="bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-lg">
                             <div className="flex items-center justify-between mb-2">
                               <span className="font-medium">반품 사유: {returnRequest.reason}</span>
@@ -394,7 +396,7 @@ export default function OrderHistory() {
 
                   {/* Action Buttons */}
                   <div className="border-t pt-4 flex gap-2">
-                    {(order.status === 'delivered' && order.returns.length === 0) && (
+                    {(order.status === 'delivered' && (!order.returns || order.returns.length === 0)) && (
                       <Dialog>
                         <DialogTrigger asChild>
                           <Button

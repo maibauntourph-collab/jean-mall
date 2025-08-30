@@ -55,6 +55,17 @@ const translations = {
     'orders.status': '상태',
     'orders.total': '총 금액',
     'orders.empty': '주문내역이 없습니다',
+    'orders.statusPending': '주문 대기',
+    'orders.statusProcessing': '처리 중',
+    'orders.statusShipped': '배송 중',
+    'orders.statusDelivered': '배송 완료',
+    'orders.statusCancelled': '주문 취소',
+    
+    // Toast messages for returns
+    'toast.returnRequested': '반품 요청 완료',
+    'toast.returnRequestedDesc': '반품 요청이 성공적으로 접수되었습니다.',
+    'toast.returnFailed': '반품 요청 실패',
+    'toast.returnFailedDesc': '반품 요청 처리 중 오류가 발생했습니다.',
     
     // Auth
     'auth.loginRequired': '로그인이 필요합니다',
@@ -147,6 +158,17 @@ const translations = {
     'orders.status': 'Status',
     'orders.total': 'Total',
     'orders.empty': 'No orders found',
+    'orders.statusPending': 'Pending',
+    'orders.statusProcessing': 'Processing',
+    'orders.statusShipped': 'Shipped',
+    'orders.statusDelivered': 'Delivered',
+    'orders.statusCancelled': 'Cancelled',
+    
+    // Toast messages for returns
+    'toast.returnRequested': 'Return Requested',
+    'toast.returnRequestedDesc': 'Your return request has been submitted successfully.',
+    'toast.returnFailed': 'Return Request Failed',
+    'toast.returnFailedDesc': 'An error occurred while processing your return request.',
     
     // Auth
     'auth.loginRequired': 'Login Required',
@@ -239,6 +261,17 @@ const translations = {
     'orders.status': '状态',
     'orders.total': '总计',
     'orders.empty': '没有订单记录',
+    'orders.statusPending': '等待处理',
+    'orders.statusProcessing': '处理中',
+    'orders.statusShipped': '已发货',
+    'orders.statusDelivered': '已送达',
+    'orders.statusCancelled': '已取消',
+    
+    // Toast messages for returns
+    'toast.returnRequested': '退货请求已提交',
+    'toast.returnRequestedDesc': '您的退货请求已成功提交。',
+    'toast.returnFailed': '退货请求失败',
+    'toast.returnFailedDesc': '处理您的退货请求时发生错误。',
     
     // Auth
     'auth.loginRequired': '需要登录',
@@ -331,6 +364,17 @@ const translations = {
     'orders.status': 'ステータス',
     'orders.total': '合計',
     'orders.empty': '注文履歴がありません',
+    'orders.statusPending': '注文待ち',
+    'orders.statusProcessing': '処理中',
+    'orders.statusShipped': '配送中',
+    'orders.statusDelivered': '配送完了',
+    'orders.statusCancelled': 'キャンセル済み',
+    
+    // Toast messages for returns
+    'toast.returnRequested': '返品リクエスト完了',
+    'toast.returnRequestedDesc': '返品リクエストが正常に提出されました。',
+    'toast.returnFailed': '返品リクエスト失敗',
+    'toast.returnFailedDesc': '返品リクエストの処理中にエラーが発生しました。',
     
     // Auth
     'auth.loginRequired': 'ログインが必要です',
