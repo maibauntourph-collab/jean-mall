@@ -1,6 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 import { 
   insertNewsletterSubscriberSchema, 
   insertContactMessageSchema,
@@ -8,7 +10,8 @@ import {
   insertProductSchema,
   insertOrderSchema,
   insertOrderItemSchema,
-  insertReturnSchema
+  insertReturnSchema,
+  orders
 } from "@shared/schema";
 import { z } from "zod";
 import bcrypt from 'bcryptjs';
@@ -557,26 +560,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 테스트 엔드포인트
+  app.get("/api/orders/test", requireAuth, async (req, res) => {
+    try {
+      const customerId = (req as any).session.customerId;
+      console.log('TEST - customerId from session:', customerId);
+      
+      // 데이터베이스에서 직접 조회
+      const directQuery = await db.select().from(orders).where(eq(orders.customerId, customerId));
+      console.log('TEST - direct query result:', directQuery.length);
+      
+      res.json({ 
+        customerId, 
+        orderCount: directQuery.length,
+        orders: directQuery 
+      });
+    } catch (error: any) {
+      console.error('TEST endpoint error:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Customer order endpoints
   app.get("/api/orders/my-orders", requireAuth, async (req, res) => {
     try {
       const customerId = (req as any).session.customerId;
-      console.log('Fetching orders for customerId:', customerId);
-      console.log('Session data:', JSON.stringify((req as any).session, null, 2));
+      console.log('MY-ORDERS - Fetching for customerId:', customerId);
       
       if (!customerId) {
-        console.log('No customerId in session');
+        console.log('MY-ORDERS - No customerId in session');
         return res.status(401).json({ message: "Authentication required" });
       }
       
-      // 단순한 주문 조회로 시작
-      const simpleOrders = await storage.getOrdersByCustomer(customerId);
-      console.log('Found simple orders:', simpleOrders.length);
+      // 직접 데이터베이스 조회
+      const customerOrders = await db
+        .select()
+        .from(orders)
+        .where(eq(orders.customerId, customerId))
+        .orderBy(desc(orders.createdAt));
       
-      res.json(simpleOrders);
-    } catch (error) {
-      console.error('Error fetching customer orders:', error);
-      res.status(500).json({ message: "Failed to fetch orders" });
+      console.log('MY-ORDERS - Found orders:', customerOrders.length);
+      console.log('MY-ORDERS - Orders data:', customerOrders);
+      
+      res.json(customerOrders);
+    } catch (error: any) {
+      console.error('MY-ORDERS - Error:', error);
+      res.status(500).json({ message: "Failed to fetch orders", error: error.message });
     }
   });
 
