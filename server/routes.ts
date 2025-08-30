@@ -13,6 +13,15 @@ import {
 import { z } from "zod";
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
+import Stripe from "stripe";
+
+// Stripe 설정
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2025-08-27.basil",
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -609,6 +618,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error('Return request error:', error);
         res.status(500).json({ message: "Failed to submit return request" });
       }
+    }
+  });
+
+  // Stripe 결제 Intent 생성
+  app.post("/api/create-payment-intent", async (req, res) => {
+    try {
+      const { amount } = req.body;
+      
+      if (!amount || amount <= 0) {
+        return res.status(400).json({ message: "Valid amount is required" });
+      }
+
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount * 100), // 센트 단위로 변환
+        currency: "php", // 필리핀 페소
+        automatic_payment_methods: {
+          enabled: true,
+        },
+      });
+
+      res.json({ 
+        clientSecret: paymentIntent.client_secret,
+        paymentIntentId: paymentIntent.id
+      });
+    } catch (error: any) {
+      console.error('Payment intent creation error:', error);
+      res.status(500).json({ 
+        message: "Error creating payment intent: " + error.message 
+      });
     }
   });
 

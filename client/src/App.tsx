@@ -6,6 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/home";
 import Shop from "@/pages/Shop";
 import OrderHistory from "@/pages/OrderHistory";
+import Checkout from "@/pages/Checkout";
+import CheckoutSuccess from "@/pages/CheckoutSuccess";
 import AuthLogin from "@/pages/AuthLogin";
 import AuthRegister from "@/pages/AuthRegister";
 import AuthForgotPassword from "@/pages/AuthForgotPassword";
@@ -19,6 +21,8 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/shop" component={Shop} />
       <Route path="/orders" component={OrderHistory} />
+      <Route path="/checkout" component={Checkout} />
+      <Route path="/checkout/success" component={CheckoutSuccess} />
       <Route path="/auth/login" component={AuthLogin} />
       <Route path="/auth/register" component={AuthRegister} />
       <Route path="/auth/forgot-password" component={AuthForgotPassword} />

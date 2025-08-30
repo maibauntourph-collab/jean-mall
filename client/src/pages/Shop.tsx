@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -57,6 +57,7 @@ interface CartItem {
 export default function Shop() {
   const { toast } = useToast();
   const { isHeaderVisible } = useScrollDirection();
+  const [, navigate] = useLocation();
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('name');
@@ -616,7 +617,11 @@ function UserAuthSection({ cart, getTotalCartItems, getTotalCartValue }: UserAut
       
       {/* Cart Summary */}
       {cart.length > 0 && (
-        <div className="bg-gradient-to-r from-orange-500 to-amber-500 text-white px-4 py-2 rounded-lg">
+        <div 
+          className="bg-gradient-to-r from-orange-500 to-amber-500 text-white px-4 py-2 rounded-lg cursor-pointer hover:from-orange-600 hover:to-amber-600 transition-all duration-200"
+          onClick={() => window.location.href = '/checkout'}
+          data-testid="cart-summary-checkout"
+        >
           <div className="flex items-center gap-2">
             <ShoppingCart className="w-5 h-5" />
             <span className="font-semibold">
