@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, decimal, integer, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, decimal, integer, boolean, unique } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -133,6 +133,17 @@ export const returns = pgTable("returns", {
   updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
 });
 
+// Wishlist table for customer favorite products
+export const wishlist = pgTable("wishlist", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  customerId: varchar("customer_id").notNull().references(() => customers.id),
+  productId: varchar("product_id").notNull().references(() => products.id),
+  addedAt: timestamp("added_at").notNull().default(sql`now()`),
+}, (table) => ({
+  // 고객과 상품의 조합은 유니크해야 함 (중복 찜 방지)
+  uniqueCustomerProduct: unique().on(table.customerId, table.productId),
+}));
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
 });
@@ -241,6 +252,11 @@ export const insertReturnSchema = createInsertSchema(returns).omit({
   updatedAt: true,
 });
 
+export const insertWishlistSchema = createInsertSchema(wishlist).omit({
+  id: true,
+  addedAt: true,
+});
+
 export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
 export type Customer = typeof customers.$inferSelect;
 
@@ -258,3 +274,6 @@ export type Shipment = typeof shipments.$inferSelect;
 
 export type InsertReturn = z.infer<typeof insertReturnSchema>;
 export type Return = typeof returns.$inferSelect;
+
+export type InsertWishlist = z.infer<typeof insertWishlistSchema>;
+export type WishlistItem = typeof wishlist.$inferSelect;

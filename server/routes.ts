@@ -654,6 +654,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 찜상품 관련 API
+  // 찜상품 목록 조회
+  app.get("/api/wishlist", async (req, res) => {
+    try {
+      const customerId = (req as any).session.customerId;
+      if (!customerId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const wishlistItems = await storage.getWishlistByCustomer(customerId);
+      res.json(wishlistItems);
+    } catch (error) {
+      console.error('Wishlist retrieval error:', error);
+      res.status(500).json({ message: "Failed to retrieve wishlist" });
+    }
+  });
+
+  // 찜상품 추가
+  app.post("/api/wishlist/:productId", async (req, res) => {
+    try {
+      const customerId = (req as any).session.customerId;
+      if (!customerId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const { productId } = req.params;
+      const wishlistItem = await storage.addToWishlist(customerId, productId);
+      res.status(201).json({ message: "찜상품에 추가되었습니다", item: wishlistItem });
+    } catch (error) {
+      console.error('Add to wishlist error:', error);
+      res.status(500).json({ message: "Failed to add to wishlist" });
+    }
+  });
+
+  // 찜상품 제거
+  app.delete("/api/wishlist/:productId", async (req, res) => {
+    try {
+      const customerId = (req as any).session.customerId;
+      if (!customerId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const { productId } = req.params;
+      const removed = await storage.removeFromWishlist(customerId, productId);
+      
+      if (removed) {
+        res.json({ message: "찜상품에서 제거되었습니다" });
+      } else {
+        res.status(404).json({ message: "Wishlist item not found" });
+      }
+    } catch (error) {
+      console.error('Remove from wishlist error:', error);
+      res.status(500).json({ message: "Failed to remove from wishlist" });
+    }
+  });
+
+  // 찜상품 여부 확인
+  app.get("/api/wishlist/check/:productId", async (req, res) => {
+    try {
+      const customerId = (req as any).session.customerId;
+      if (!customerId) {
+        return res.json({ isInWishlist: false });
+      }
+
+      const { productId } = req.params;
+      const isInWishlist = await storage.isInWishlist(customerId, productId);
+      res.json({ isInWishlist });
+    } catch (error) {
+      console.error('Check wishlist error:', error);
+      res.status(500).json({ message: "Failed to check wishlist" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -8,7 +8,8 @@ import {
   type OrderItem, type InsertOrderItem,
   type Shipment, type InsertShipment,
   type Return, type InsertReturn,
-  users, newsletterSubscribers, contactMessages, customers, products, orders, orderItems, shipments, returns
+  type WishlistItem, type InsertWishlist,
+  users, newsletterSubscribers, contactMessages, customers, products, orders, orderItems, shipments, returns, wishlist
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -75,6 +76,12 @@ export interface IStorage {
   
   // Extended order operations with relations
   getOrdersWithDetails(customerId: string): Promise<any[]>;
+  
+  // Wishlist operations
+  getWishlistByCustomer(customerId: string): Promise<WishlistItem[]>;
+  addToWishlist(customerId: string, productId: string): Promise<WishlistItem>;
+  removeFromWishlist(customerId: string, productId: string): Promise<boolean>;
+  isInWishlist(customerId: string, productId: string): Promise<boolean>;
 }
 
 
@@ -363,6 +370,51 @@ export class DatabaseStorage implements IStorage {
     `);
     
     return result.rows as any[];
+  }
+
+  // Wishlist operations
+  async getWishlistByCustomer(customerId: string): Promise<WishlistItem[]> {
+    return await db
+      .select()
+      .from(wishlist)
+      .where(eq(wishlist.customerId, customerId))
+      .orderBy(desc(wishlist.addedAt));
+  }
+
+  async addToWishlist(customerId: string, productId: string): Promise<WishlistItem> {
+    const [item] = await db
+      .insert(wishlist)
+      .values({ customerId, productId })
+      .onConflictDoNothing()
+      .returning();
+    
+    if (!item) {
+      // 이미 존재하는 경우 기존 아이템 반환
+      const [existingItem] = await db
+        .select()
+        .from(wishlist)
+        .where(sql`${wishlist.customerId} = ${customerId} AND ${wishlist.productId} = ${productId}`);
+      return existingItem;
+    }
+    
+    return item;
+  }
+
+  async removeFromWishlist(customerId: string, productId: string): Promise<boolean> {
+    const result = await db
+      .delete(wishlist)
+      .where(sql`${wishlist.customerId} = ${customerId} AND ${wishlist.productId} = ${productId}`);
+    
+    return (result.rowCount || 0) > 0;
+  }
+
+  async isInWishlist(customerId: string, productId: string): Promise<boolean> {
+    const [item] = await db
+      .select()
+      .from(wishlist)
+      .where(sql`${wishlist.customerId} = ${customerId} AND ${wishlist.productId} = ${productId}`);
+    
+    return !!item;
   }
 }
 

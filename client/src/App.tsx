@@ -8,6 +8,7 @@ import Home from "@/pages/home";
 import Shop from "@/pages/Shop";
 import ProductDetail from "@/pages/ProductDetail";
 import OrderHistory from "@/pages/OrderHistory";
+import Wishlist from "@/pages/Wishlist";
 import Checkout from "@/pages/Checkout";
 import CheckoutSuccess from "@/pages/CheckoutSuccess";
 import AuthLogin from "@/pages/AuthLogin";
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/shop" component={Shop} />
       <Route path="/product/:id" component={ProductDetail} />
       <Route path="/orders" component={OrderHistory} />
+      <Route path="/wishlist" component={Wishlist} />
       <Route path="/checkout" component={Checkout} />
       <Route path="/checkout/success" component={CheckoutSuccess} />
       <Route path="/auth/login" component={AuthLogin} />

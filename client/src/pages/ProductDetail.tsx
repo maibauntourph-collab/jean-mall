@@ -7,8 +7,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useCart } from '@/contexts/CartContext';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Plus, Minus, ShoppingCart, Heart, Share2, Star } from 'lucide-react';
+import { apiRequest } from '@/lib/queryClient';
+import { useAuth } from '@/hooks/useAuth';
 import { Badge } from '@/components/ui/badge';
 
 interface Product {
@@ -33,6 +35,8 @@ export default function ProductDetail() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { addToCart } = useCart();
+  const { isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
   
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
@@ -49,6 +53,75 @@ export default function ProductDetail() {
     queryKey: ['/api/products', id],
     enabled: !!id,
   });
+
+  // 찜상품 여부 확인
+  const { data: wishlistData } = useQuery<{ isInWishlist: boolean }>({
+    queryKey: ['/api/wishlist/check', id],
+    enabled: !!id && isAuthenticated,
+  });
+
+  const isInWishlist = wishlistData?.isInWishlist || false;
+
+  // 찜상품 추가
+  const addToWishlistMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/wishlist/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/wishlist/check', id] });
+      queryClient.invalidateQueries({ queryKey: ['/api/wishlist'] });
+      toast({
+        title: "찜상품에 추가됨",
+        description: "상품이 찜목록에 추가되었습니다.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "오류 발생",
+        description: "찜상품 추가에 실패했습니다.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // 찜상품 제거
+  const removeFromWishlistMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("DELETE", `/api/wishlist/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/wishlist/check', id] });
+      queryClient.invalidateQueries({ queryKey: ['/api/wishlist'] });
+      toast({
+        title: "찜상품에서 제거됨",
+        description: "상품이 찜목록에서 제거되었습니다.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "오류 발생",
+        description: "찜상품 제거에 실패했습니다.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const handleWishlistToggle = () => {
+    if (!isAuthenticated) {
+      toast({
+        title: "로그인이 필요합니다",
+        description: "찜상품 기능을 사용하려면 로그인해주세요.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (isInWishlist) {
+      removeFromWishlistMutation.mutate();
+    } else {
+      addToWishlistMutation.mutate();
+    }
+  };
 
   useEffect(() => {
     if (product) {
@@ -321,9 +394,15 @@ export default function ProductDetail() {
             </Button>
 
             <div className="flex gap-2">
-              <Button variant="outline" className="flex-1" data-testid="button-wishlist">
-                <Heart className="w-4 h-4 mr-2" />
-                찜하기
+              <Button 
+                variant="outline" 
+                className={`flex-1 ${isInWishlist ? 'bg-red-50 border-red-200 text-red-600 hover:bg-red-100' : 'hover:bg-gray-50'}`}
+                onClick={handleWishlistToggle}
+                disabled={addToWishlistMutation.isPending || removeFromWishlistMutation.isPending}
+                data-testid="button-wishlist"
+              >
+                <Heart className={`w-4 h-4 mr-2 ${isInWishlist ? 'fill-red-500 text-red-500' : ''}`} />
+                {isInWishlist ? '찜 해제' : '찜하기'}
               </Button>
               <Button variant="outline" className="flex-1" data-testid="button-share">
                 <Share2 className="w-4 h-4 mr-2" />
