@@ -561,7 +561,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/orders/my-orders", requireAuth, async (req, res) => {
     try {
       const customerId = (req as any).session.customerId;
+      console.log('Fetching orders for customerId:', customerId);
+      
       const orders = await storage.getOrdersWithDetails(customerId);
+      console.log('Found orders:', orders.length);
+      
+      // 주문이 없어도 빈 배열 반환 (404가 아님)
       res.json(orders);
     } catch (error) {
       console.error('Error fetching customer orders:', error);

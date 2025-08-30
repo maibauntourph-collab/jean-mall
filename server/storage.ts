@@ -364,10 +364,10 @@ export class DatabaseStorage implements IStorage {
       LEFT JOIN products p ON oi.product_id = p.id
       LEFT JOIN shipments s ON o.id = s.order_id
       LEFT JOIN returns r ON o.id = r.order_id
-      WHERE o.customer_id = ${customerId}
+      WHERE o.customer_id = ${sql.placeholder('customerId')}
       GROUP BY o.id, s.id
       ORDER BY o.created_at DESC
-    `);
+    `, { customerId });
     
     return result.rows as any[];
   }
