@@ -22,7 +22,7 @@ interface Product {
   category: string;
   sizes: string[];
   colors: string[];
-  images: string[];
+  imageUrls: string[];
   stockQuantity: number;
   isActive: boolean;
   rating?: number;
@@ -167,7 +167,7 @@ export default function ProductDetail() {
       size: selectedSize || undefined,
       color: selectedColor || undefined,
       price: product.discountPrice || product.price,
-      imageUrl: product.images && product.images.length > 0 ? product.images[0] : '',
+      imageUrl: product.imageUrls && product.imageUrls.length > 0 ? product.imageUrls[0] : '',
     };
 
     addToCart(cartItem);
@@ -235,7 +235,7 @@ export default function ProductDetail() {
         <div className="space-y-4">
           <div className="relative aspect-square overflow-hidden rounded-lg">
             <img
-              src={product.images && product.images.length > 0 ? product.images[selectedImageIndex] : ''}
+              src={product.imageUrls && product.imageUrls.length > 0 ? product.imageUrls[selectedImageIndex] : ''}
               alt={product.name}
               className="w-full h-full object-cover transition-transform hover:scale-105"
             />
@@ -247,9 +247,9 @@ export default function ProductDetail() {
           </div>
           
           {/* 썸네일 이미지들 */}
-          {product.images && product.images.length > 1 && (
+          {product.imageUrls && product.imageUrls.length > 1 && (
             <div className="flex gap-2 overflow-x-auto">
-              {product.images.map((image, index) => (
+              {product.imageUrls.map((image, index) => (
                 <button
                   key={index}
                   onClick={() => setSelectedImageIndex(index)}

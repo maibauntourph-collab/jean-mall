@@ -75,9 +75,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Customer authentication middleware
   const requireAuth = (req: any, res: any, next: any) => {
+    console.log('RequireAuth - Session ID:', req.sessionID);
+    console.log('RequireAuth - Session data:', req.session);
+    console.log('RequireAuth - CustomerId in session:', req.session?.customerId);
+    
     if (req.session?.customerId) {
+      console.log('RequireAuth - PASSED');
       next();
     } else {
+      console.log('RequireAuth - FAILED - No customerId');
       res.status(401).json({ message: "Authentication required" });
     }
   };
@@ -147,6 +153,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Set session
       (req as any).session.customerId = customer.id;
+      
+      // 세션 강제 저장
+      await new Promise<void>((resolve, reject) => {
+        (req as any).session.save((err: any) => {
+          if (err) {
+            console.error('Session save error:', err);
+            reject(err);
+          } else {
+            console.log('Login - Session saved successfully with customerId:', customer.id);
+            resolve();
+          }
+        });
+      });
+      
+      console.log('Login - Session ID:', req.sessionID);
+      console.log('Login - Full session after save:', req.session);
       
       // Remove password from response
       const { password: _, ...customerWithoutPassword } = customer;
@@ -592,15 +614,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Authentication required" });
       }
       
-      // 직접 데이터베이스 조회
-      const customerOrders = await db
-        .select()
-        .from(orders)
-        .where(eq(orders.customerId, customerId))
-        .orderBy(desc(orders.createdAt));
+      // Storage 메서드 사용하여 주문과 상세 정보 조회
+      const customerOrders = await storage.getOrdersWithDetails(customerId);
       
-      console.log('MY-ORDERS - Found orders:', customerOrders.length);
-      console.log('MY-ORDERS - Orders data:', customerOrders);
+      console.log('MY-ORDERS - Found orders with details:', customerOrders.length);
+      
+      if (customerOrders.length === 0) {
+        return res.json([]);
+      }
       
       res.json(customerOrders);
     } catch (error: any) {

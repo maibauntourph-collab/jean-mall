@@ -10,9 +10,14 @@ app.use(express.urlencoded({ extended: false }));
 // Session configuration for admin authentication
 app.use(session({
   secret: process.env.SESSION_SECRET || 'citrinee-admin-secret',
-  resave: false,
-  saveUninitialized: false,
-  cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 } // 24 hours
+  resave: true,  // 세션을 항상 저장
+  saveUninitialized: true,  // 초기화되지 않은 세션도 저장
+  cookie: { 
+    secure: false, 
+    maxAge: 24 * 60 * 60 * 1000, // 24 hours
+    httpOnly: true,
+    sameSite: 'lax'
+  }
 }));
 
 app.use((req, res, next) => {
