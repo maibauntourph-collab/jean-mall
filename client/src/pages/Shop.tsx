@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/contexts/CartContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -50,6 +51,7 @@ interface Product {
 
 export default function Shop() {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const { isHeaderVisible } = useScrollDirection();
   const [, navigate] = useLocation();
   const { cart, addToCart, getTotalItems, getTotalValue } = useCart();
@@ -107,8 +109,8 @@ export default function Shop() {
     addToCart(cartItem);
 
     toast({
-      title: "장바구니에 추가됨",
-      description: `${product.name}이(가) 장바구니에 추가되었습니다.`,
+      title: t('toast.addedToCart'),
+      description: t('toast.addedToCartDesc', product.name),
     });
 
     // Reset selections
@@ -135,7 +137,7 @@ export default function Shop() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 dark:from-gray-900 dark:to-black">
-        <div className="text-xl font-semibold text-orange-600">상품을 불러오는 중...</div>
+        <div className="text-xl font-semibold text-orange-600">{t('common.loading')}</div>
       </div>
     );
   }
@@ -153,7 +155,7 @@ export default function Shop() {
                 CITRINEE SHOP
               </h1>
               <p className="text-gray-600 dark:text-gray-400 mt-2">
-                최신 스트리트웨어와 액세서리를 만나보세요
+                {t('shop.description')}
               </p>
             </div>
             
@@ -165,10 +167,10 @@ export default function Shop() {
           <div className="flex flex-col sm:flex-row gap-4 mt-6">
             <Select value={filterCategory} onValueChange={setFilterCategory}>
               <SelectTrigger className="w-full sm:w-48">
-                <SelectValue placeholder="카테고리 선택" />
+                <SelectValue placeholder={t('filter.category')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">모든 카테고리</SelectItem>
+                <SelectItem value="all">{t('filter.all')}</SelectItem>
                 {categories.map(category => (
                   <SelectItem key={category} value={category}>{category}</SelectItem>
                 ))}
@@ -177,13 +179,13 @@ export default function Shop() {
 
             <Select value={sortBy} onValueChange={setSortBy}>
               <SelectTrigger className="w-full sm:w-48">
-                <SelectValue placeholder="정렬 방식" />
+                <SelectValue placeholder={t('filter.sortBy')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="name">이름순</SelectItem>
-                <SelectItem value="price-low">가격 낮은순</SelectItem>
-                <SelectItem value="price-high">가격 높은순</SelectItem>
-                <SelectItem value="newest">최신순</SelectItem>
+                <SelectItem value="name">{t('filter.name')}</SelectItem>
+                <SelectItem value="price-low">{t('filter.priceLow')}</SelectItem>
+                <SelectItem value="price-high">{t('filter.priceHigh')}</SelectItem>
+                <SelectItem value="newest">{t('filter.newest')}</SelectItem>
               </SelectContent>
             </Select>
 

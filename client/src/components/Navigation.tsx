@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
-import { Menu, X, Heart, ShoppingCart, User, Package } from "lucide-react";
+import { Menu, X, Heart, ShoppingCart, User, Package, Globe, ChevronDown } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/contexts/CartContext";
+import { useLanguage, Language } from "@/contexts/LanguageContext";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export default function Navigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -10,7 +13,17 @@ export default function Navigation() {
   const [location] = useLocation();
   const { isAuthenticated } = useAuth();
   const { getTotalItems } = useCart();
+  const { language, setLanguage, t } = useLanguage();
   const totalItems = getTotalItems();
+
+  const languageOptions = [
+    { code: 'ko' as Language, name: '한국어', flag: '🇰🇷' },
+    { code: 'en' as Language, name: 'English', flag: '🇺🇸' },
+    { code: 'zh' as Language, name: '中文', flag: '🇨🇳' },
+    { code: 'ja' as Language, name: '日本語', flag: '🇯🇵' }
+  ];
+
+  const currentLanguage = languageOptions.find(lang => lang.code === language);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -38,24 +51,24 @@ export default function Navigation() {
             <div className="ml-10 flex items-baseline space-x-8">
               <Link href="/">
                 <span className={`text-foreground hover:text-primary font-black text-sm transition-colors hover:scale-110 duration-300 text-impact ${isActive('/') ? 'text-primary' : ''}`} data-testid="nav-home">
-                  홈
+                  {t('nav.home')}
                 </span>
               </Link>
               <Link href="/shop">
                 <span className={`text-foreground hover:text-primary font-black text-sm transition-colors hover:scale-110 duration-300 text-impact ${isActive('/shop') ? 'text-primary' : ''}`} data-testid="nav-shop">
-                  쇼핑
+                  {t('nav.shop')}
                 </span>
               </Link>
               {isAuthenticated && (
                 <>
                   <Link href="/wishlist">
                     <span className={`text-foreground hover:text-primary font-black text-sm transition-colors hover:scale-110 duration-300 text-impact ${isActive('/wishlist') ? 'text-primary' : ''}`} data-testid="nav-wishlist">
-                      찜상품
+                      {t('nav.wishlist')}
                     </span>
                   </Link>
                   <Link href="/orders">
                     <span className={`text-foreground hover:text-primary font-black text-sm transition-colors hover:scale-110 duration-300 text-impact ${isActive('/orders') ? 'text-primary' : ''}`} data-testid="nav-orders">
-                      주문상품
+                      {t('nav.orders')}
                     </span>
                   </Link>
                 </>
@@ -64,6 +77,37 @@ export default function Navigation() {
           </div>
 
           <div className="hidden md:flex items-center space-x-4">
+            {/* Language Selector */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="flex items-center gap-2 text-foreground hover:text-primary transition-colors"
+                  data-testid="language-selector"
+                >
+                  <Globe className="w-4 h-4" />
+                  <span className="text-sm">{currentLanguage?.flag}</span>
+                  <ChevronDown className="w-3 h-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-40">
+                {languageOptions.map((lang) => (
+                  <DropdownMenuItem
+                    key={lang.code}
+                    onClick={() => setLanguage(lang.code)}
+                    className={`flex items-center gap-2 cursor-pointer ${
+                      language === lang.code ? 'bg-primary/10 text-primary' : ''
+                    }`}
+                    data-testid={`language-option-${lang.code}`}
+                  >
+                    <span>{lang.flag}</span>
+                    <span>{lang.name}</span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             {isAuthenticated ? (
               <>
                 <Link href="/wishlist">
@@ -90,7 +134,7 @@ export default function Navigation() {
             ) : (
               <Link href="/auth/login">
                 <span className="text-foreground hover:text-primary font-medium text-sm transition-colors" data-testid="nav-login">
-                  로그인
+                  {t('nav.login')}
                 </span>
               </Link>
             )}
@@ -114,39 +158,67 @@ export default function Navigation() {
           <div className="px-4 pt-2 pb-3 space-y-1">
             <Link href="/" onClick={() => setIsMenuOpen(false)}>
               <div className="block text-foreground hover:text-primary font-medium py-2" data-testid="mobile-nav-home">
-                홈
+                {t('nav.home')}
               </div>
             </Link>
             <Link href="/shop" onClick={() => setIsMenuOpen(false)}>
               <div className="block text-foreground hover:text-primary font-medium py-2" data-testid="mobile-nav-shop">
-                쇼핑
+                {t('nav.shop')}
               </div>
             </Link>
+            
+            {/* Mobile Language Selector */}
+            <div className="py-2 border-t border-border/50 mt-4">
+              <div className="flex items-center gap-2 text-foreground font-medium text-sm mb-2">
+                <Globe className="w-4 h-4" />
+                <span>Language / 언어</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {languageOptions.map((lang) => (
+                  <button
+                    key={lang.code}
+                    onClick={() => {
+                      setLanguage(lang.code);
+                      setIsMenuOpen(false);
+                    }}
+                    className={`flex items-center gap-2 p-2 rounded text-sm transition-colors ${
+                      language === lang.code 
+                        ? 'bg-primary/10 text-primary' 
+                        : 'text-foreground hover:text-primary hover:bg-gray-50'
+                    }`}
+                    data-testid={`mobile-language-option-${lang.code}`}
+                  >
+                    <span>{lang.flag}</span>
+                    <span>{lang.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
             {isAuthenticated ? (
               <>
                 <Link href="/wishlist" onClick={() => setIsMenuOpen(false)}>
                   <div className="flex items-center text-foreground hover:text-primary font-medium py-2" data-testid="mobile-nav-wishlist">
                     <Heart className="w-4 h-4 mr-2" />
-                    찜상품
+                    {t('nav.wishlist')}
                   </div>
                 </Link>
                 <Link href="/orders" onClick={() => setIsMenuOpen(false)}>
                   <div className="flex items-center text-foreground hover:text-primary font-medium py-2" data-testid="mobile-nav-orders">
                     <Package className="w-4 h-4 mr-2" />
-                    주문상품
+                    {t('nav.orders')}
                   </div>
                 </Link>
                 <Link href="/checkout" onClick={() => setIsMenuOpen(false)}>
                   <div className="flex items-center text-foreground hover:text-primary font-medium py-2" data-testid="mobile-nav-cart">
                     <ShoppingCart className="w-4 h-4 mr-2" />
-                    장바구니 {totalItems > 0 && `(${totalItems})`}
+                    {t('nav.cart')} {totalItems > 0 && `(${totalItems})`}
                   </div>
                 </Link>
               </>
             ) : (
               <Link href="/auth/login" onClick={() => setIsMenuOpen(false)}>
                 <div className="block text-foreground hover:text-primary font-medium py-2" data-testid="mobile-nav-login">
-                  로그인
+                  {t('nav.login')}
                 </div>
               </Link>
             )}
