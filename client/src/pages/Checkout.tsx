@@ -116,8 +116,7 @@ const CheckoutForm = ({ cart, onSuccess }: { cart: CartItem[], onSuccess: () => 
   const createOrder = async () => {
     try {
       const orderData = {
-        customerId: customer?.id,
-        totalAmount: getTotalAmount(),
+        totalAmount: getTotalAmount().toString(), // Convert to string for decimal field
         status: 'pending',
         shippingAddress: `${customerInfo.address}, ${customerInfo.city}, ${customerInfo.country} ${customerInfo.postalCode}`,
         billingAddress: `${customerInfo.address}, ${customerInfo.city}, ${customerInfo.country} ${customerInfo.postalCode}`,
@@ -131,7 +130,7 @@ const CheckoutForm = ({ cart, onSuccess }: { cart: CartItem[], onSuccess: () => 
         quantity: item.quantity,
         size: item.size || '',
         color: item.color || '',
-        price: item.price
+        price: item.price.toString() // Convert to string for decimal field
       }));
 
       await apiRequest('POST', '/api/orders', { orderData, items });

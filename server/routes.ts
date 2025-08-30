@@ -487,9 +487,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/orders", async (req, res) => {
+  app.post("/api/orders", requireAuth, async (req, res) => {
     try {
       const { orderData, items } = req.body;
+      const customerId = (req as any).session.customerId;
       
       // Check inventory availability for all items first
       if (items && items.length > 0) {
@@ -508,7 +509,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Generate order number
       const orderNumber = `JC${Date.now()}`;
-      const validatedOrderData = insertOrderSchema.parse({ ...orderData, orderNumber });
+      const validatedOrderData = insertOrderSchema.parse({ 
+        ...orderData, 
+        customerId, // Use customerId from session instead of request body
+        orderNumber 
+      });
       
       const order = await storage.createOrder(validatedOrderData);
       
