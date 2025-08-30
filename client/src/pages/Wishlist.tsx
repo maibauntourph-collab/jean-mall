@@ -6,7 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/hooks/useAuth';
 import { apiRequest } from '@/lib/queryClient';
-import { Heart, ShoppingCart, Trash2 } from 'lucide-react';
+import { Heart, ShoppingCart, Trash2, ArrowLeft, Store } from 'lucide-react';
 import { Link } from 'wouter';
 
 interface WishlistItem {
@@ -25,7 +25,7 @@ interface Product {
   category: string;
   sizes: string[];
   colors: string[];
-  images: string[];
+  imageUrls: string[];
   stockQuantity: number;
   isActive: boolean;
 }
@@ -72,7 +72,7 @@ export default function Wishlist() {
       size: product.sizes && product.sizes.length > 0 ? product.sizes[0] : undefined,
       color: product.colors && product.colors.length > 0 ? product.colors[0] : undefined,
       price: product.discountPrice || product.price,
-      imageUrl: product.images && product.images.length > 0 ? product.images[0] : '',
+      imageUrl: product.imageUrls && product.imageUrls.length > 0 ? product.imageUrls[0] : '',
     };
 
     addToCart(cartItem);
@@ -124,9 +124,19 @@ export default function Wishlist() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2" data-testid="wishlist-title">내 찜상품</h1>
-        <p className="text-gray-600">마음에 든 상품들을 모아보세요</p>
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-bold mb-2" data-testid="wishlist-title">내 찜상품</h1>
+          <p className="text-gray-600">마음에 든 상품들을 모아보세요</p>
+        </div>
+        
+        {/* 쇼핑 계속하기 버튼 */}
+        <Link href="/shop">
+          <Button variant="outline" className="flex items-center gap-2 hover:bg-orange-50 border-orange-200" data-testid="button-continue-shopping">
+            <Store className="w-4 h-4" />
+            쇼핑 계속하기
+          </Button>
+        </Link>
       </div>
 
       {wishlistItems.length === 0 ? (
@@ -189,7 +199,7 @@ function WishlistCard({ item, onRemove, onAddToCart }: WishlistCardProps) {
       <div className="relative overflow-hidden rounded-t-lg">
         <Link href={`/product/${product.id}`}>
           <img
-            src={product.images && product.images.length > 0 ? product.images[0] : ''}
+            src={product.imageUrls && product.imageUrls.length > 0 ? product.imageUrls[0] : ''}
             alt={product.name}
             className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
           />

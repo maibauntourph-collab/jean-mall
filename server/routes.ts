@@ -497,6 +497,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Customer order endpoints
+  app.get("/api/orders/my-orders", requireAuth, async (req, res) => {
+    try {
+      const customerId = (req as any).session.customerId;
+      console.log('MY-ORDERS - Fetching for customerId:', customerId);
+      
+      if (!customerId) {
+        console.log('MY-ORDERS - No customerId in session');
+        return res.status(401).json({ message: "Authentication required" });
+      }
+      
+      // Storage 메서드 사용하여 주문과 상세 정보 조회
+      const customerOrders = await storage.getOrdersWithDetails(customerId);
+      
+      console.log('MY-ORDERS - Found orders with details:', customerOrders.length);
+      
+      if (customerOrders.length === 0) {
+        return res.json([]);
+      }
+      
+      res.json(customerOrders);
+    } catch (error: any) {
+      console.error('MY-ORDERS - Error:', error);
+      res.status(500).json({ message: "Failed to fetch orders", error: error.message });
+    }
+  });
+
   app.get("/api/orders/:id", async (req, res) => {
     try {
       const order = await storage.getOrder(req.params.id);

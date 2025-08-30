@@ -319,7 +319,7 @@ export class DatabaseStorage implements IStorage {
   // Extended order operations with relations
   async getOrdersWithDetails(customerId: string): Promise<any[]> {
     try {
-      console.log('Getting orders with details for customer:', customerId);
+      console.log('Storage - Getting orders with details for customer:', customerId);
       
       // 먼저 주문만 조회
       const ordersResult = await db
@@ -328,11 +328,18 @@ export class DatabaseStorage implements IStorage {
         .where(eq(orders.customerId, customerId))
         .orderBy(desc(orders.createdAt));
       
-      console.log('Found orders:', ordersResult.length);
+      console.log('Storage - Found orders:', ordersResult.length);
+      
+      if (ordersResult.length === 0) {
+        console.log('Storage - No orders found, returning empty array');
+        return [];
+      }
       
       // 각 주문에 대해 주문 아이템과 상품 정보 조회
       const ordersWithDetails = await Promise.all(
         ordersResult.map(async (order) => {
+          console.log('Storage - Processing order:', order.id);
+          
           // 주문 아이템과 상품 정보 조회
           const orderItemsResult = await db
             .select({
@@ -352,6 +359,8 @@ export class DatabaseStorage implements IStorage {
             .leftJoin(products, eq(orderItems.productId, products.id))
             .where(eq(orderItems.orderId, order.id));
           
+          console.log('Storage - Found order items for order', order.id, ':', orderItemsResult.length);
+          
           // 배송 정보 조회
           const [shipment] = await db
             .select()
@@ -364,19 +373,22 @@ export class DatabaseStorage implements IStorage {
             .from(returns)
             .where(eq(returns.orderId, order.id));
           
-          return {
+          const orderDetail = {
             ...order,
             order_items: orderItemsResult,
             shipment: shipment || null,
             returns: returnsResult,
           };
+          
+          console.log('Storage - Order detail created for', order.id);
+          return orderDetail;
         })
       );
       
-      console.log('Orders with details prepared:', ordersWithDetails.length);
+      console.log('Storage - Orders with details prepared:', ordersWithDetails.length);
       return ordersWithDetails;
     } catch (error) {
-      console.error('Error in getOrdersWithDetails:', error);
+      console.error('Storage - Error in getOrdersWithDetails:', error);
       throw error;
     }
   }
