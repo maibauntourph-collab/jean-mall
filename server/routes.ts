@@ -562,18 +562,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const customerId = (req as any).session.customerId;
       console.log('Fetching orders for customerId:', customerId);
+      console.log('Session data:', JSON.stringify((req as any).session, null, 2));
       
       if (!customerId) {
         console.log('No customerId in session');
-        return res.status(404).json({ message: "Order not found" });
+        return res.status(401).json({ message: "Authentication required" });
       }
       
-      const orders = await storage.getOrdersWithDetails(customerId);
-      console.log('Found orders:', orders.length);
-      console.log('Orders data:', JSON.stringify(orders, null, 2));
+      // 단순한 주문 조회로 시작
+      const simpleOrders = await storage.getOrdersByCustomer(customerId);
+      console.log('Found simple orders:', simpleOrders.length);
       
-      // 주문이 없어도 빈 배열 반환 (404가 아님)
-      res.json(orders);
+      res.json(simpleOrders);
     } catch (error) {
       console.error('Error fetching customer orders:', error);
       res.status(500).json({ message: "Failed to fetch orders" });

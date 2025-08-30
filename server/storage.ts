@@ -318,58 +318,67 @@ export class DatabaseStorage implements IStorage {
 
   // Extended order operations with relations
   async getOrdersWithDetails(customerId: string): Promise<any[]> {
-    // Using raw query for complex joins - this could be optimized with Drizzle relations later
-    const result = await db.execute(sql`
-      SELECT 
-        o.*,
-        COALESCE(
-          json_agg(
-            json_build_object(
-              'id', oi.id,
-              'quantity', oi.quantity,
-              'size', oi.size,
-              'color', oi.color,
-              'price', oi.price,
-              'product', json_build_object(
-                'id', p.id,
-                'name', p.name,
-                'imageUrls', p.image_urls,
-                'category', p.category
-              )
-            )
-          ) FILTER (WHERE oi.id IS NOT NULL), '[]'::json
-        ) as order_items,
-        json_build_object(
-          'id', s.id,
-          'trackingNumber', s.tracking_number,
-          'carrier', s.carrier,
-          'status', s.status,
-          'shippedAt', s.shipped_at,
-          'estimatedDeliveryAt', s.estimated_delivery_at,
-          'deliveredAt', s.delivered_at
-        ) as shipment,
-        COALESCE(
-          json_agg(
-            json_build_object(
-              'id', r.id,
-              'reason', r.reason,
-              'description', r.description,
-              'status', r.status,
-              'requestedAt', r.requested_at
-            )
-          ) FILTER (WHERE r.id IS NOT NULL), '[]'::json
-        ) as returns
-      FROM orders o
-      LEFT JOIN order_items oi ON o.id = oi.order_id
-      LEFT JOIN products p ON oi.product_id = p.id
-      LEFT JOIN shipments s ON o.id = s.order_id
-      LEFT JOIN returns r ON o.id = r.order_id
-      WHERE o.customer_id = ${sql.placeholder('customerId')}
-      GROUP BY o.id, s.id
-      ORDER BY o.created_at DESC
-    `, { customerId });
-    
-    return result.rows as any[];
+    try {
+      console.log('Getting orders with details for customer:', customerId);
+      
+      // 먼저 주문만 조회
+      const ordersResult = await db
+        .select()
+        .from(orders)
+        .where(eq(orders.customerId, customerId))
+        .orderBy(desc(orders.createdAt));
+      
+      console.log('Found orders:', ordersResult.length);
+      
+      // 각 주문에 대해 주문 아이템과 상품 정보 조회
+      const ordersWithDetails = await Promise.all(
+        ordersResult.map(async (order) => {
+          // 주문 아이템과 상품 정보 조회
+          const orderItemsResult = await db
+            .select({
+              id: orderItems.id,
+              quantity: orderItems.quantity,
+              size: orderItems.size,
+              color: orderItems.color,
+              price: orderItems.price,
+              product: {
+                id: products.id,
+                name: products.name,
+                imageUrls: products.imageUrls,
+                category: products.category,
+              }
+            })
+            .from(orderItems)
+            .leftJoin(products, eq(orderItems.productId, products.id))
+            .where(eq(orderItems.orderId, order.id));
+          
+          // 배송 정보 조회
+          const [shipment] = await db
+            .select()
+            .from(shipments)
+            .where(eq(shipments.orderId, order.id));
+          
+          // 반품 정보 조회
+          const returnsResult = await db
+            .select()
+            .from(returns)
+            .where(eq(returns.orderId, order.id));
+          
+          return {
+            ...order,
+            order_items: orderItemsResult,
+            shipment: shipment || null,
+            returns: returnsResult,
+          };
+        })
+      );
+      
+      console.log('Orders with details prepared:', ordersWithDetails.length);
+      return ordersWithDetails;
+    } catch (error) {
+      console.error('Error in getOrdersWithDetails:', error);
+      throw error;
+    }
   }
 
   // Wishlist operations
