@@ -62,25 +62,31 @@ export default function Contact() {
       icon: "fas fa-phone",
       title: "Phone",
       content: "0918 827 6952",
-      testId: "contact-phone"
+      testId: "contact-phone",
+      clickable: true,
+      href: "tel:09188276952"
     },
     {
       icon: "fas fa-envelope",
       title: "Email", 
       content: "citrinee1711@gmail.com",
-      testId: "contact-email"
+      testId: "contact-email",
+      clickable: true,
+      href: "mailto:citrinee1711@gmail.com"
     },
     {
       icon: "fas fa-map-marker-alt",
       title: "Location",
       content: "Cebu City, Central Visayas, Philippines",
-      testId: "contact-location"
+      testId: "contact-location",
+      clickable: false
     },
     {
       icon: "fas fa-clock",
       title: "Business Hours",
       content: "Mon - Sat: 9:00 AM - 8:00 PM\nSunday: 10:00 AM - 6:00 PM",
-      testId: "contact-hours"
+      testId: "contact-hours",
+      clickable: false
     }
   ];
 
@@ -94,17 +100,28 @@ export default function Contact() {
             </h2>
             
             <div className="space-y-8">
-              {contactInfo.map((info, index) => (
-                <div key={index} className="flex items-start space-x-6 slide-up hover-scale" data-testid={info.testId} style={{animationDelay: `${index * 0.2}s`}}>
-                  <div className="flex-shrink-0 w-14 h-14 gradient-bg-static rounded-full flex items-center justify-center pulse-animation">
-                    <i className={`${info.icon} text-foreground text-lg`}></i>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-black mb-2 text-impact">{info.title}</h3>
-                    <p className="text-muted-foreground whitespace-pre-line">{info.content}</p>
-                  </div>
-                </div>
-              ))}
+              {contactInfo.map((info, index) => {
+                const ContactItem = info.clickable ? 'a' : 'div';
+                const linkProps = info.clickable ? { href: info.href } : {};
+                
+                return (
+                  <ContactItem 
+                    key={index} 
+                    className={`flex items-start space-x-6 slide-up hover-scale ${info.clickable ? 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 rounded-xl p-3 -m-3 transition-colors duration-300' : ''}`} 
+                    data-testid={info.testId} 
+                    style={{animationDelay: `${index * 0.2}s`}}
+                    {...linkProps}
+                  >
+                    <div className="flex-shrink-0 w-14 h-14 gradient-bg-static rounded-full flex items-center justify-center pulse-animation">
+                      <i className={`${info.icon} text-foreground text-lg`}></i>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-black mb-2 text-impact">{info.title}</h3>
+                      <p className={`text-muted-foreground whitespace-pre-line ${info.clickable ? 'hover:text-primary transition-colors' : ''}`}>{info.content}</p>
+                    </div>
+                  </ContactItem>
+                );
+              })}
             </div>
           </div>
           

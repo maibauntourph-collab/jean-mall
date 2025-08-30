@@ -151,9 +151,11 @@ export default function Shop() {
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">
-                CITRINEE SHOP
-              </h1>
+              <Link href="/">
+                <h1 className="text-4xl font-bold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent cursor-pointer hover:scale-105 transition-transform duration-300">
+                  CITRINEE SHOP
+                </h1>
+              </Link>
               <p className="text-gray-600 dark:text-gray-400 mt-2">
                 {t('shop.description')}
               </p>
