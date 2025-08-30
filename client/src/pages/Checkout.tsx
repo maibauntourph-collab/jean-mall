@@ -331,6 +331,7 @@ export default function Checkout() {
   const [, navigate] = useLocation();
   const { isAuthenticated } = useAuth();
   const { cart, clearCart } = useCart();
+  const { toast } = useToast();
   const [clientSecret, setClientSecret] = useState("");
 
   // 결제 Intent 생성
@@ -340,14 +341,40 @@ export default function Checkout() {
     const createPaymentIntent = async () => {
       try {
         const totalAmount = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+        
+        // 최소 주문 금액 체크 (₱30.00)
+        const minimumAmount = 30.00;
+        if (totalAmount < minimumAmount) {
+          toast({
+            title: "최소 주문 금액 미달",
+            description: `최소 주문 금액은 ₱${minimumAmount.toFixed(2)}입니다. 현재 장바구니 총액: ₱${totalAmount.toFixed(2)}`,
+            variant: "destructive",
+          });
+          return;
+        }
+
         const response = await apiRequest("POST", "/api/create-payment-intent", { 
           amount: totalAmount,
           items: cart 
         });
         const data = await response.json();
         setClientSecret(data.clientSecret);
-      } catch (error) {
+      } catch (error: any) {
         console.error('결제 Intent 생성 실패:', error);
+        
+        if (error.message && error.message.includes('Minimum order amount')) {
+          toast({
+            title: "최소 주문 금액 미달",
+            description: "최소 주문 금액은 ₱30.00입니다. 상품을 더 추가해주세요.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "결제 준비 실패",
+            description: "결제 준비 중 오류가 발생했습니다. 다시 시도해주세요.",
+            variant: "destructive",
+          });
+        }
       }
     };
 

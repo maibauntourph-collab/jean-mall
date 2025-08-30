@@ -630,6 +630,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Valid amount is required" });
       }
 
+      // Stripe 필리핀 페소 최소 금액: ₱30.00
+      const minimumAmount = 30.00;
+      if (amount < minimumAmount) {
+        return res.status(400).json({ 
+          message: `Minimum order amount is ₱${minimumAmount.toFixed(2)}`,
+          minimumAmount: minimumAmount,
+          currentAmount: amount
+        });
+      }
+
       const paymentIntent = await stripe.paymentIntents.create({
         amount: Math.round(amount * 100), // 센트 단위로 변환
         currency: "php", // 필리핀 페소
