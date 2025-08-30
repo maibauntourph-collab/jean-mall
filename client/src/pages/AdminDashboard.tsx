@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { 
   ShoppingCart, 
   Package, 
@@ -84,6 +85,7 @@ interface Customer {
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isProductDialogOpen, setIsProductDialogOpen] = useState(false);
@@ -129,8 +131,8 @@ export default function AdminDashboard() {
     },
     onSuccess: () => {
       toast({
-        title: "로그아웃 완료",
-        description: "관리자 세션이 종료되었습니다.",
+        title: t('nav.logout'),
+        description: t('admin.dashboard') + ' ' + t('nav.logout'),
       });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/status'] });
       setLocation('/admin/login');
@@ -150,8 +152,8 @@ export default function AdminDashboard() {
     },
     onSuccess: () => {
       toast({
-        title: "주문 상태 업데이트",
-        description: "주문 상태가 성공적으로 변경되었습니다.",
+        title: t('orders.status'),
+        description: t('common.success'),
       });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] });
     },

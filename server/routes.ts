@@ -17,6 +17,7 @@ import { z } from "zod";
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
 import Stripe from "stripe";
+import { getLocalizedProduct, getLocalizedProducts, type Language } from "@shared/productLocalizations";
 
 // Stripe 설정
 if (!process.env.STRIPE_SECRET_KEY) {
@@ -417,7 +418,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Product routes
   app.get("/api/products", async (req, res) => {
     try {
-      const { category, featured } = req.query;
+      const { category, featured, lang = 'ko' } = req.query;
       let products;
       
       if (featured === 'true') {
@@ -428,7 +429,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         products = await storage.getProducts();
       }
       
-      res.json(products);
+      // Apply localization
+      const localizedProducts = getLocalizedProducts(products, lang as Language);
+      
+      res.json(localizedProducts);
     } catch (error) {
       res.status(500).json({ message: "Failed to retrieve products" });
     }
@@ -436,11 +440,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/products/:id", async (req, res) => {
     try {
+      const { lang = 'ko' } = req.query;
       const product = await storage.getProduct(req.params.id);
       if (!product) {
         return res.status(404).json({ message: "Product not found" });
       }
-      res.json(product);
+      
+      // Apply localization
+      const localizedProduct = getLocalizedProduct(product, lang as Language);
+      
+      res.json(localizedProduct);
     } catch (error) {
       res.status(500).json({ message: "Failed to retrieve product" });
     }

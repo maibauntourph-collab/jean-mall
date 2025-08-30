@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { useAuth, useLogout } from '@/hooks/useAuth';
 import { useScrollDirection } from '@/hooks/useScrollDirection';
+import { useLocalizedProducts } from '@/hooks/useLocalizedQuery';
 import { 
   ShoppingCart, 
   Package, 
@@ -63,10 +64,8 @@ export default function Shop() {
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [quantity, setQuantity] = useState(1);
 
-  // Fetch products
-  const { data: products = [], isLoading } = useQuery<Product[]>({
-    queryKey: ['/api/products'],
-  });
+  // Fetch localized products
+  const { data: products = [], isLoading } = useLocalizedProducts() as { data: Product[], isLoading: boolean };
 
   // Get unique categories
   const categories = Array.from(new Set(products.map(product => product.category)));
@@ -237,6 +236,7 @@ export default function Shop() {
                       key={product.id}
                       product={product}
                       viewMode={viewMode}
+                      t={t}
                       onAddToCart={() => {
                         if (product.sizes.length > 0 || product.colors.length > 0) {
                           setSelectedProduct(product);
@@ -262,6 +262,7 @@ export default function Shop() {
                 key={product.id}
                 product={product}
                 viewMode={viewMode}
+                t={t}
                 onAddToCart={() => {
                   if (product.sizes.length > 0 || product.colors.length > 0) {
                     setSelectedProduct(product);
@@ -301,7 +302,7 @@ export default function Shop() {
                   <label className="text-sm font-medium">사이즈</label>
                   <Select value={selectedSize} onValueChange={setSelectedSize}>
                     <SelectTrigger>
-                      <SelectValue placeholder="사이즈 선택" />
+                      <SelectValue placeholder={t('product.selectSize')} />
                     </SelectTrigger>
                     <SelectContent>
                       {selectedProduct.sizes.map(size => (
@@ -317,7 +318,7 @@ export default function Shop() {
                   <label className="text-sm font-medium">색상</label>
                   <Select value={selectedColor} onValueChange={setSelectedColor}>
                     <SelectTrigger>
-                      <SelectValue placeholder="색상 선택" />
+                      <SelectValue placeholder={t('product.selectColor')} />
                     </SelectTrigger>
                     <SelectContent>
                       {selectedProduct.colors.map(color => (
@@ -384,9 +385,10 @@ interface ProductCardProps {
   product: Product;
   viewMode: 'grid' | 'list';
   onAddToCart: () => void;
+  t: (key: string) => string;
 }
 
-function ProductCard({ product, viewMode, onAddToCart }: ProductCardProps) {
+function ProductCard({ product, viewMode, onAddToCart, t }: ProductCardProps) {
   const isOnSale = product.originalPrice && parseFloat(product.originalPrice) > parseFloat(product.price);
   const discountPercentage = isOnSale ? 
     Math.round(((parseFloat(product.originalPrice!) - parseFloat(product.price)) / parseFloat(product.originalPrice!)) * 100) : 0;
@@ -533,7 +535,7 @@ function ProductCard({ product, viewMode, onAddToCart }: ProductCardProps) {
           data-testid={`button-add-cart-${product.id}`}
         >
           <ShoppingCart className="w-4 h-4 mr-2" />
-          {product.stockQuantity === 0 ? '품절' : '장바구니 추가'}
+          {product.stockQuantity === 0 ? t('product.outOfStock') : t('cart.addToCart')}
         </Button>
       </CardContent>
     </Card>
@@ -544,6 +546,7 @@ function UserAuthSection() {
   const { cart, getTotalItems, getTotalValue } = useCart();
   const { customer, isLoading, isAuthenticated } = useAuth();
   const [, navigate] = useLocation();
+  const { t } = useLanguage();
   const logoutMutation = useLogout();
 
   const handleLogout = () => {
@@ -557,7 +560,7 @@ function UserAuthSection() {
         {isLoading ? (
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 animate-spin rounded-full border-2 border-orange-500 border-t-transparent"></div>
-            <span className="text-sm text-gray-600">확인 중...</span>
+            <span className="text-sm text-gray-600">{t('common.loading')}</span>
           </div>
         ) : isAuthenticated && customer ? (
           <div className="flex items-center gap-3">
@@ -578,7 +581,7 @@ function UserAuthSection() {
                   data-testid="button-order-history"
                 >
                   <History className="w-4 h-4" />
-                  주문내역
+                  {t('nav.orderHistory')}
                 </Button>
               </Link>
               <Link href="/wishlist">
@@ -589,7 +592,7 @@ function UserAuthSection() {
                   data-testid="button-wishlist"
                 >
                   <Heart className="w-4 h-4" />
-                  찜상품
+                  {t('nav.wishlist')}
                 </Button>
               </Link>
               <Button
@@ -601,7 +604,7 @@ function UserAuthSection() {
                 data-testid="button-logout"
               >
                 <LogOut className="w-4 h-4" />
-                {logoutMutation.isPending ? '로그아웃 중...' : '로그아웃'}
+                {logoutMutation.isPending ? t('common.loading') : t('auth.logout')}
               </Button>
             </div>
           </div>
@@ -610,13 +613,13 @@ function UserAuthSection() {
             <Link href="/auth/login">
               <Button variant="outline" size="sm" className="flex items-center gap-2">
                 <LogIn className="w-4 h-4" />
-                로그인
+                {t('auth.login')}
               </Button>
             </Link>
             <Link href="/auth/register">
               <Button size="sm" className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600">
                 <User className="w-4 h-4 mr-2" />
-                회원가입
+                {t('auth.register')}
               </Button>
             </Link>
           </>
@@ -633,7 +636,7 @@ function UserAuthSection() {
           <div className="flex items-center gap-2">
             <ShoppingCart className="w-5 h-5" />
             <span className="font-semibold">
-              {getTotalItems()}개 · ₱{getTotalValue().toFixed(2)}
+              {getTotalItems()}{t('cart.items')} · ₱{getTotalValue().toFixed(2)}
             </span>
           </div>
         </div>

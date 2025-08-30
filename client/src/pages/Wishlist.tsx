@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { apiRequest } from '@/lib/queryClient';
 import { Heart, ShoppingCart, Trash2, ArrowLeft, Store } from 'lucide-react';
 import { Link } from 'wouter';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface WishlistItem {
   id: string;
@@ -35,6 +36,7 @@ export default function Wishlist() {
   const { addToCart } = useCart();
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
 
   // 찜상품 목록 조회
   const { data: wishlistItems = [], isLoading, error } = useQuery<WishlistItem[]>({
@@ -50,14 +52,14 @@ export default function Wishlist() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/wishlist'] });
       toast({
-        title: "찜상품에서 제거됨",
-        description: "상품이 찜목록에서 제거되었습니다.",
+        title: t('toast.removedFromWishlist'),
+        description: t('toast.removedFromWishlistDesc', '상품'),
       });
     },
     onError: () => {
       toast({
-        title: "오류 발생",
-        description: "찜상품 제거에 실패했습니다.",
+        title: t('common.error'),
+        description: t('toast.removedFromWishlist') + ' ' + t('common.error'),
         variant: "destructive",
       });
     }
@@ -77,8 +79,8 @@ export default function Wishlist() {
 
     addToCart(cartItem);
     toast({
-      title: "장바구니에 추가됨",
-      description: `${product.name}이 장바구니에 추가되었습니다.`,
+      title: t('toast.addedToCart'),
+      description: t('toast.addedToCartDesc', product.name),
     });
   };
 
@@ -86,10 +88,10 @@ export default function Wishlist() {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="text-center">
-          <h1 className="text-2xl font-bold mb-4">로그인이 필요합니다</h1>
-          <p className="text-gray-600 mb-6">찜상품을 확인하려면 로그인해주세요.</p>
+          <h1 className="text-2xl font-bold mb-4">{t('auth.loginRequired')}</h1>
+          <p className="text-gray-600 mb-6">{t('auth.loginRequired')}</p>
           <Link href="/auth/login">
-            <Button>로그인하기</Button>
+            <Button>{t('nav.login')}</Button>
           </Link>
         </div>
       </div>
@@ -115,8 +117,8 @@ export default function Wishlist() {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="text-center">
-          <h1 className="text-2xl font-bold mb-4">오류 발생</h1>
-          <p className="text-gray-600">찜상품을 불러오는데 실패했습니다.</p>
+          <h1 className="text-2xl font-bold mb-4">{t('common.error')}</h1>
+          <p className="text-gray-600">{t('wishlist.empty')}</p>
         </div>
       </div>
     );

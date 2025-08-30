@@ -14,6 +14,7 @@ import { apiRequest } from '@/lib/queryClient';
 import { ArrowLeft, CreditCard, MapPin, User, Phone, LogIn, ShoppingBag, Edit3 } from 'lucide-react';
 import type { CartItem } from '@/contexts/CartContext';
 import EditCartItemModal from '@/components/EditCartItemModal';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 // Stripe 설정
 if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
@@ -39,6 +40,7 @@ const CheckoutForm = ({ cart, onSuccess }: { cart: CartItem[], onSuccess: () => 
   const elements = useElements();
   const { toast } = useToast();
   const { customer } = useAuth();
+  const { t } = useLanguage();
   const [isProcessing, setIsProcessing] = useState(false);
   const [customerInfo, setCustomerInfo] = useState<CustomerInfo>({
     firstName: '',
@@ -72,8 +74,8 @@ const CheckoutForm = ({ cart, onSuccess }: { cart: CartItem[], onSuccess: () => 
     
     if (missingFields.length > 0) {
       toast({
-        title: "필수 정보 누락",
-        description: "모든 필수 정보를 입력해주세요.",
+        title: t('form.required'),
+        description: t('form.required'),
         variant: "destructive",
       });
       return;
@@ -93,7 +95,7 @@ const CheckoutForm = ({ cart, onSuccess }: { cart: CartItem[], onSuccess: () => 
 
       if (error) {
         toast({
-          title: "결제 실패",
+          title: t('checkout.failed'),
           description: error.message,
           variant: "destructive",
         });
@@ -104,8 +106,8 @@ const CheckoutForm = ({ cart, onSuccess }: { cart: CartItem[], onSuccess: () => 
       }
     } catch (err) {
       toast({
-        title: "결제 중 오류 발생",
-        description: "다시 시도해주세요.",
+        title: t('checkout.failed'),
+        description: t('common.error'),
         variant: "destructive",
       });
     } finally {
@@ -136,14 +138,14 @@ const CheckoutForm = ({ cart, onSuccess }: { cart: CartItem[], onSuccess: () => 
       await apiRequest('POST', '/api/orders', { orderData, items });
       
       toast({
-        title: "주문 완료",
-        description: "주문이 성공적으로 처리되었습니다.",
+        title: t('checkout.success'),
+        description: t('checkout.thankYou'),
       });
     } catch (error) {
       console.error('주문 생성 실패:', error);
       toast({
-        title: "주문 처리 실패",
-        description: "결제는 완료되었지만 주문 처리에 문제가 발생했습니다. 고객센터에 문의해주세요.",
+        title: t('checkout.failed'),
+        description: t('checkout.failed'),
         variant: "destructive",
       });
     }
@@ -331,6 +333,7 @@ export default function Checkout() {
   const { isAuthenticated } = useAuth();
   const { cart, clearCart } = useCart();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [clientSecret, setClientSecret] = useState("");
 
   // 결제 Intent 생성
@@ -352,7 +355,7 @@ export default function Checkout() {
         // 작은 금액일 때 USD로 처리되는 경우 사용자에게 알림
         if (data.currency === "USD" && data.actualAmount !== data.chargedAmount) {
           toast({
-            title: "결제 통화 변경",
+            title: t('checkout.paymentMethod'),
             description: `작은 금액(₱${data.actualAmount.toFixed(2)})은 USD $${data.chargedAmount}로 처리됩니다.`,
             variant: "default",
           });
@@ -362,14 +365,14 @@ export default function Checkout() {
         
         if (error.message && error.message.includes('Minimum order amount')) {
           toast({
-            title: "최소 주문 금액 미달",
-            description: "최소 주문 금액은 ₱30.00입니다. 상품을 더 추가해주세요.",
+            title: t('checkout.total'),
+            description: t('checkout.total'),
             variant: "destructive",
           });
         } else {
           toast({
-            title: "결제 준비 실패",
-            description: "결제 준비 중 오류가 발생했습니다. 다시 시도해주세요.",
+            title: t('checkout.failed'),
+            description: t('common.error'),
             variant: "destructive",
           });
         }

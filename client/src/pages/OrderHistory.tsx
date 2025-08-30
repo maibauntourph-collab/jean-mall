@@ -371,7 +371,7 @@ export default function OrderHistory() {
                     <div className="border-t pt-4">
                       <h4 className="font-semibold mb-3 flex items-center gap-2">
                         <RotateCcw className="w-4 h-4" />
-                        반품 요청
+                        {t('returns.request')}
                       </h4>
                       <div className="space-y-2">
                         {(order.returns || []).map((returnRequest) => (
@@ -405,39 +405,39 @@ export default function OrderHistory() {
                             className="flex items-center gap-2"
                           >
                             <RotateCcw className="w-4 h-4" />
-                            반품 요청
+                            {t('returns.request')}
                           </Button>
                         </DialogTrigger>
                         <DialogContent>
                           <DialogHeader>
-                            <DialogTitle>반품 요청</DialogTitle>
+                            <DialogTitle>{t('returns.request')}</DialogTitle>
                             <DialogDescription>
-                              주문번호 {order.orderNumber}에 대한 반품 요청을 진행합니다.
+                              {t('orders.orderNumber')} {order.orderNumber}
                             </DialogDescription>
                           </DialogHeader>
                           <div className="space-y-4">
                             <div>
-                              <label className="text-sm font-medium">반품 사유</label>
+                              <label className="text-sm font-medium">{t('returns.reason')}</label>
                               <Select value={returnReason} onValueChange={setReturnReason}>
                                 <SelectTrigger>
-                                  <SelectValue placeholder="반품 사유를 선택하세요" />
+                                  <SelectValue placeholder={t('returns.reason')} />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="defective">제품 불량</SelectItem>
-                                  <SelectItem value="wrong_item">잘못된 상품</SelectItem>
-                                  <SelectItem value="size_issue">사이즈 문제</SelectItem>
-                                  <SelectItem value="not_as_described">상품 설명과 다름</SelectItem>
-                                  <SelectItem value="change_of_mind">단순 변심</SelectItem>
-                                  <SelectItem value="other">기타</SelectItem>
+                                  <SelectItem value="defective">{t('returns.defective')}</SelectItem>
+                                  <SelectItem value="wrong_item">{t('returns.wrongItem')}</SelectItem>
+                                  <SelectItem value="size_issue">{t('returns.wrongSize')}</SelectItem>
+                                  <SelectItem value="not_as_described">{t('returns.notAsDescribed')}</SelectItem>
+                                  <SelectItem value="change_of_mind">{t('returns.changedMind')}</SelectItem>
+                                  <SelectItem value="other">{t('returns.other')}</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
                             <div>
-                              <label className="text-sm font-medium">상세 설명 (선택사항)</label>
+                              <label className="text-sm font-medium">{t('returns.description')} ({t('form.optional')})</label>
                               <Textarea
                                 value={returnDescription}
                                 onChange={(e) => setReturnDescription(e.target.value)}
-                                placeholder="반품 사유에 대한 자세한 설명을 입력해주세요"
+                                placeholder={t('returns.description')}
                                 rows={3}
                               />
                             </div>
@@ -451,14 +451,14 @@ export default function OrderHistory() {
                                 }}
                                 className="flex-1"
                               >
-                                취소
+                                {t('common.cancel')}
                               </Button>
                               <Button
                                 onClick={handleReturnRequest}
                                 disabled={!returnReason || returnMutation.isPending}
                                 className="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600"
                               >
-                                {returnMutation.isPending ? '요청 중...' : '반품 요청'}
+                                {returnMutation.isPending ? t('common.loading') : t('returns.request')}
                               </Button>
                             </div>
                           </div>

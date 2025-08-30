@@ -12,6 +12,8 @@ import { ArrowLeft, Plus, Minus, ShoppingCart, Heart, Share2, Star } from 'lucid
 import { apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
 import { Badge } from '@/components/ui/badge';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useLocalizedProduct } from '@/hooks/useLocalizedQuery';
 
 interface Product {
   id: string;
@@ -37,6 +39,7 @@ export default function ProductDetail() {
   const { addToCart } = useCart();
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
   
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
@@ -49,10 +52,7 @@ export default function ProductDetail() {
     return null;
   }
 
-  const { data: product, isLoading, error } = useQuery<Product>({
-    queryKey: ['/api/products', id],
-    enabled: !!id,
-  });
+  const { data: product, isLoading, error } = useLocalizedProduct(id);
 
   // 찜상품 여부 확인
   const { data: wishlistData } = useQuery<{ isInWishlist: boolean }>({
@@ -71,14 +71,14 @@ export default function ProductDetail() {
       queryClient.invalidateQueries({ queryKey: ['/api/wishlist/check', id] });
       queryClient.invalidateQueries({ queryKey: ['/api/wishlist'] });
       toast({
-        title: "찜상품에 추가됨",
-        description: "상품이 찜목록에 추가되었습니다.",
+        title: t('toast.addedToWishlist'),
+        description: t('toast.addedToWishlistDesc', product?.name || ''),
       });
     },
     onError: () => {
       toast({
-        title: "오류 발생",
-        description: "찜상품 추가에 실패했습니다.",
+        title: t('common.error'),
+        description: t('toast.addedToWishlist') + ' ' + t('common.error'),
         variant: "destructive",
       });
     }
@@ -93,14 +93,14 @@ export default function ProductDetail() {
       queryClient.invalidateQueries({ queryKey: ['/api/wishlist/check', id] });
       queryClient.invalidateQueries({ queryKey: ['/api/wishlist'] });
       toast({
-        title: "찜상품에서 제거됨",
-        description: "상품이 찜목록에서 제거되었습니다.",
+        title: t('toast.removedFromWishlist'),
+        description: t('toast.removedFromWishlistDesc', product?.name || ''),
       });
     },
     onError: () => {
       toast({
-        title: "오류 발생",
-        description: "찜상품 제거에 실패했습니다.",
+        title: t('common.error'),
+        description: t('toast.removedFromWishlist') + ' ' + t('common.error'),
         variant: "destructive",
       });
     }
@@ -109,8 +109,8 @@ export default function ProductDetail() {
   const handleWishlistToggle = () => {
     if (!isAuthenticated) {
       toast({
-        title: "로그인이 필요합니다",
-        description: "찜상품 기능을 사용하려면 로그인해주세요.",
+        title: t('auth.loginRequired'),
+        description: t('auth.loginRequired'),
         variant: "destructive",
       });
       return;
@@ -146,7 +146,7 @@ export default function ProductDetail() {
 
     if (product.sizes && product.sizes.length > 0 && !selectedSize) {
       toast({
-        title: "사이즈를 선택해주세요",
+        title: t('product.selectSize'),
         variant: "destructive",
       });
       return;
@@ -154,7 +154,7 @@ export default function ProductDetail() {
 
     if (product.colors && product.colors.length > 0 && !selectedColor) {
       toast({
-        title: "색상을 선택해주세요",
+        title: t('product.selectColor'),
         variant: "destructive",
       });
       return;
@@ -173,7 +173,7 @@ export default function ProductDetail() {
     addToCart(cartItem);
     
     toast({
-      title: "장바구니에 추가됨",
+      title: t('toast.addedToCart'),
       description: `${product.name} ${quantity}개가 장바구니에 추가되었습니다.`,
     });
   };
@@ -315,7 +315,7 @@ export default function ProductDetail() {
                 <Label htmlFor="size" className="text-base font-medium">사이즈</Label>
                 <Select value={selectedSize} onValueChange={setSelectedSize}>
                   <SelectTrigger data-testid="select-size">
-                    <SelectValue placeholder="사이즈 선택" />
+                    <SelectValue placeholder={t('product.selectSize')} />
                   </SelectTrigger>
                   <SelectContent>
                     {product.sizes.map((size) => (
@@ -332,7 +332,7 @@ export default function ProductDetail() {
                 <Label htmlFor="color" className="text-base font-medium">색상</Label>
                 <Select value={selectedColor} onValueChange={setSelectedColor}>
                   <SelectTrigger data-testid="select-color">
-                    <SelectValue placeholder="색상 선택" />
+                    <SelectValue placeholder={t('product.selectColor')} />
                   </SelectTrigger>
                   <SelectContent>
                     {product.colors.map((color) => (
