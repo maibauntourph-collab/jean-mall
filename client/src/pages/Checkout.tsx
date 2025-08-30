@@ -342,16 +342,6 @@ export default function Checkout() {
       try {
         const totalAmount = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
         
-        // 최소 주문 금액 체크 (₱30.00)
-        const minimumAmount = 30.00;
-        if (totalAmount < minimumAmount) {
-          toast({
-            title: "최소 주문 금액 미달",
-            description: `최소 주문 금액은 ₱${minimumAmount.toFixed(2)}입니다. 현재 장바구니 총액: ₱${totalAmount.toFixed(2)}`,
-            variant: "destructive",
-          });
-          return;
-        }
 
         const response = await apiRequest("POST", "/api/create-payment-intent", { 
           amount: totalAmount,
