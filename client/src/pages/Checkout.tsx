@@ -11,8 +11,9 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/contexts/CartContext';
 import { apiRequest } from '@/lib/queryClient';
-import { ArrowLeft, CreditCard, MapPin, User, Phone, LogIn, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, CreditCard, MapPin, User, Phone, LogIn, ShoppingBag, Edit3 } from 'lucide-react';
 import type { CartItem } from '@/contexts/CartContext';
+import EditCartItemModal from '@/components/EditCartItemModal';
 
 // Stripe 설정
 if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
@@ -277,20 +278,30 @@ const CheckoutForm = ({ cart, onSuccess }: { cart: CartItem[], onSuccess: () => 
         <CardContent className="space-y-4">
           {cart.map((item, index) => (
             <div key={index} className="flex items-center gap-4 py-2 border-b last:border-b-0">
-              <img 
-                src={item.imageUrl} 
-                alt={item.productName}
-                className="w-16 h-16 object-cover rounded"
-              />
+              <Link href={`/product/${item.productId}`}>
+                <img 
+                  src={item.imageUrl} 
+                  alt={item.productName}
+                  className="w-16 h-16 object-cover rounded cursor-pointer hover:opacity-80 transition-opacity"
+                  data-testid={`product-image-${item.productId}`}
+                />
+              </Link>
               <div className="flex-1">
-                <h4 className="font-medium">{item.productName}</h4>
+                <Link href={`/product/${item.productId}`}>
+                  <h4 className="font-medium hover:text-orange-600 cursor-pointer transition-colors" data-testid={`product-name-${item.productId}`}>
+                    {item.productName}
+                  </h4>
+                </Link>
                 <p className="text-sm text-gray-600">
                   {item.size && `사이즈: ${item.size}`} {item.color && `색상: ${item.color}`}
                 </p>
                 <p className="text-sm">수량: {item.quantity}</p>
               </div>
-              <div className="text-right">
-                <p className="font-semibold">₱{(item.price * item.quantity).toFixed(2)}</p>
+              <div className="flex items-center gap-2">
+                <EditCartItemModal item={item} />
+                <div className="text-right">
+                  <p className="font-semibold">₱{(item.price * item.quantity).toFixed(2)}</p>
+                </div>
               </div>
             </div>
           ))}

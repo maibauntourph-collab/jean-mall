@@ -392,11 +392,14 @@ function ProductCard({ product, viewMode, onAddToCart }: ProductCardProps) {
       <Card className="bg-white/90 dark:bg-black/90 backdrop-blur-sm hover:shadow-xl transition-all duration-300">
         <div className="flex flex-col sm:flex-row">
           <div className="relative sm:w-48 h-48">
-            <img
-              src={product.imageUrls[0] || '/placeholder-image.jpg'}
-              alt={product.name}
-              className="w-full h-full object-cover rounded-t-lg sm:rounded-l-lg sm:rounded-t-none"
-            />
+            <Link href={`/product/${product.id}`}>
+              <img
+                src={product.imageUrls[0] || '/placeholder-image.jpg'}
+                alt={product.name}
+                className="w-full h-full object-cover rounded-t-lg sm:rounded-l-lg sm:rounded-t-none cursor-pointer hover:scale-105 transition-transform duration-300"
+                data-testid={`product-image-list-${product.id}`}
+              />
+            </Link>
             {product.isFeatured && (
               <Badge className="absolute top-2 left-2 bg-orange-500">추천</Badge>
             )}
@@ -408,9 +411,11 @@ function ProductCard({ product, viewMode, onAddToCart }: ProductCardProps) {
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-                    {product.name}
-                  </h3>
+                  <Link href={`/product/${product.id}`}>
+                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white hover:text-orange-600 cursor-pointer transition-colors" data-testid={`product-name-list-${product.id}`}>
+                      {product.name}
+                    </h3>
+                  </Link>
                   <Badge variant="outline">{product.category}</Badge>
                 </div>
                 <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">
@@ -466,11 +471,14 @@ function ProductCard({ product, viewMode, onAddToCart }: ProductCardProps) {
   return (
     <Card className="bg-white/90 dark:bg-black/90 backdrop-blur-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2">
       <div className="relative">
-        <img
-          src={product.imageUrls[0] || '/placeholder-image.jpg'}
-          alt={product.name}
-          className="w-full h-64 object-cover rounded-t-lg"
-        />
+        <Link href={`/product/${product.id}`}>
+          <img
+            src={product.imageUrls[0] || '/placeholder-image.jpg'}
+            alt={product.name}
+            className="w-full h-64 object-cover rounded-t-lg cursor-pointer hover:scale-105 transition-transform duration-300"
+            data-testid={`product-image-${product.id}`}
+          />
+        </Link>
         {product.isFeatured && (
           <Badge className="absolute top-2 left-2 bg-orange-500">추천</Badge>
         )}
@@ -489,9 +497,11 @@ function ProductCard({ product, viewMode, onAddToCart }: ProductCardProps) {
           </div>
         </div>
         
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2">
-          {product.name}
-        </h3>
+        <Link href={`/product/${product.id}`}>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2 hover:text-orange-600 cursor-pointer transition-colors" data-testid={`product-name-${product.id}`}>
+            {product.name}
+          </h3>
+        </Link>
         
         {product.description && (
           <p className="text-gray-600 dark:text-gray-400 text-sm mb-3 line-clamp-2">

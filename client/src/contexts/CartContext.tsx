@@ -15,6 +15,7 @@ interface CartContextType {
   addToCart: (item: CartItem) => void;
   removeFromCart: (productId: string, size?: string, color?: string) => void;
   updateQuantity: (productId: string, quantity: number, size?: string, color?: string) => void;
+  updateCartItem: (productId: string, newItem: Partial<CartItem>, oldSize?: string, oldColor?: string) => void;
   clearCart: () => void;
   getTotalItems: () => number;
   getTotalValue: () => number;
@@ -114,11 +115,30 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
     return cart.reduce((total, item) => total + (item.price * item.quantity), 0);
   };
 
+  const updateCartItem = (productId: string, newItem: Partial<CartItem>, oldSize?: string, oldColor?: string) => {
+    setCart(currentCart => {
+      const itemIndex = currentCart.findIndex(
+        item => 
+          item.productId === productId &&
+          item.size === oldSize &&
+          item.color === oldColor
+      );
+
+      if (itemIndex >= 0) {
+        const updatedCart = [...currentCart];
+        updatedCart[itemIndex] = { ...updatedCart[itemIndex], ...newItem };
+        return updatedCart;
+      }
+      return currentCart;
+    });
+  };
+
   const value: CartContextType = {
     cart,
     addToCart,
     removeFromCart,
     updateQuantity,
+    updateCartItem,
     clearCart,
     getTotalItems,
     getTotalValue,
