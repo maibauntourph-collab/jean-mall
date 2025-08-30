@@ -630,44 +630,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Valid amount is required" });
       }
 
-      // Stripe PHP 최소 금액이 불안정하므로 안전한 기준점 사용
-      // ₱30 미만은 모두 USD로 처리
-      const minimumPHPAmount = 30.00;
-      
-      if (amount < minimumPHPAmount) {
-        // 작은 금액은 USD로 처리 (최소 50센트)
-        const paymentIntent = await stripe.paymentIntents.create({
-          amount: 50, // 50센트
-          currency: "usd",
-          automatic_payment_methods: {
-            enabled: true,
-          },
-        });
+      // 모든 결제를 USD로 처리하여 Stripe 최소 금액 문제 해결
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.max(50, Math.round(amount * 1.76)), // PHP를 USD 센트로 변환 (1 PHP ≈ 1.76¢)
+        currency: "usd",
+        automatic_payment_methods: {
+          enabled: true,
+        },
+      });
 
-        res.json({ 
-          clientSecret: paymentIntent.client_secret,
-          paymentIntentId: paymentIntent.id,
-          actualAmount: amount,
-          chargedAmount: 0.50,
-          currency: "USD"
-        });
-      } else {
-        const paymentIntent = await stripe.paymentIntents.create({
-          amount: Math.round(amount * 100), // PHP 센트 단위
-          currency: "php",
-          automatic_payment_methods: {
-            enabled: true,
-          },
-        });
-
-        res.json({ 
-          clientSecret: paymentIntent.client_secret,
-          paymentIntentId: paymentIntent.id,
-          actualAmount: amount,
-          chargedAmount: amount,
-          currency: "PHP"
-        });
-      }
+      res.json({ 
+        clientSecret: paymentIntent.client_secret,
+        paymentIntentId: paymentIntent.id,
+        actualAmount: amount,
+        chargedAmount: Math.max(0.50, amount / 57), // USD 금액
+        currency: "USD"
+      });
     } catch (error: any) {
       console.error('Payment intent creation error:', error);
       res.status(500).json({ 

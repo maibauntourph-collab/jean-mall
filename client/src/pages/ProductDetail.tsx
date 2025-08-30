@@ -28,7 +28,8 @@ interface Product {
 }
 
 export default function ProductDetail() {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const id = params?.id;
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { addToCart } = useCart();
@@ -38,6 +39,12 @@ export default function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
+  // ID가 없으면 홈으로 리다이렉트
+  if (!id) {
+    navigate('/');
+    return null;
+  }
+
   const { data: product, isLoading, error } = useQuery<Product>({
     queryKey: ['/api/products', id],
     enabled: !!id,
@@ -46,10 +53,10 @@ export default function ProductDetail() {
   useEffect(() => {
     if (product) {
       // 기본값 설정
-      if (product.sizes.length > 0 && !selectedSize) {
+      if (product.sizes && product.sizes.length > 0 && !selectedSize) {
         setSelectedSize(product.sizes[0]);
       }
-      if (product.colors.length > 0 && !selectedColor) {
+      if (product.colors && product.colors.length > 0 && !selectedColor) {
         setSelectedColor(product.colors[0]);
       }
     }
