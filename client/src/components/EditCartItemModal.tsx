@@ -142,14 +142,14 @@ export default function EditCartItemModal({ item, trigger }: EditCartItemModalPr
                     {product.discountPrice ? (
                       <>
                         <span className="font-semibold text-orange-600">
-                          ₱{product.discountPrice.toFixed(2)}
+                          ₱{Number(product.discountPrice).toFixed(2)}
                         </span>
                         <span className="ml-2 text-gray-500 line-through">
-                          ₱{product.price.toFixed(2)}
+                          ₱{Number(product.price).toFixed(2)}
                         </span>
                       </>
                     ) : (
-                      <span className="font-semibold">₱{product.price.toFixed(2)}</span>
+                      <span className="font-semibold">₱{Number(product.price).toFixed(2)}</span>
                     )}
                   </>
                 )}
@@ -239,7 +239,7 @@ export default function EditCartItemModal({ item, trigger }: EditCartItemModalPr
               <div className="flex justify-between items-center">
                 <span className="text-lg font-medium">총 가격</span>
                 <span className="text-lg font-bold text-orange-600">
-                  ₱{((product.discountPrice || product.price) * quantity).toFixed(2)}
+                  ₱{(Number(product.discountPrice || product.price) * quantity).toFixed(2)}
                 </span>
               </div>
             </div>

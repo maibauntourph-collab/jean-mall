@@ -300,7 +300,7 @@ const CheckoutForm = ({ cart, onSuccess }: { cart: CartItem[], onSuccess: () => 
               <div className="flex items-center gap-2">
                 <EditCartItemModal item={item} />
                 <div className="text-right">
-                  <p className="font-semibold">₱{(item.price * item.quantity).toFixed(2)}</p>
+                  <p className="font-semibold">₱{(Number(item.price) * item.quantity).toFixed(2)}</p>
                 </div>
               </div>
             </div>
