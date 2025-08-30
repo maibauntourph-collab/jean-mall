@@ -630,14 +630,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Valid amount is required" });
       }
 
-      // Stripe 최소 금액: 50센트 (약 ₱26)
-      const minimumUSDCents = 50;
-      const amountInCents = Math.round(amount * 100);
+      // PHP를 USD로 환산 (대략 1 USD = 57 PHP)
+      const phpToUsdRate = 57;
+      const amountInUSD = amount / phpToUsdRate;
+      const minimumUSDAmount = 0.50;
       
-      if (amountInCents < minimumUSDCents) {
-        // 너무 작은 금액은 USD로 처리
+      if (amountInUSD < minimumUSDAmount) {
+        // 너무 작은 금액은 USD 최소 금액으로 처리
         const paymentIntent = await stripe.paymentIntents.create({
-          amount: minimumUSDCents, // 최소 50센트
+          amount: 50, // 50센트
           currency: "usd",
           automatic_payment_methods: {
             enabled: true,
@@ -648,12 +649,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           clientSecret: paymentIntent.client_secret,
           paymentIntentId: paymentIntent.id,
           actualAmount: amount,
-          chargedAmount: 0.50, // 50센트
+          chargedAmount: 0.50,
           currency: "USD"
         });
       } else {
         const paymentIntent = await stripe.paymentIntents.create({
-          amount: amountInCents,
+          amount: Math.round(amount * 100), // PHP 센트 단위
           currency: "php",
           automatic_payment_methods: {
             enabled: true,
