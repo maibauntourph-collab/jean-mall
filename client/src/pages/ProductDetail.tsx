@@ -218,11 +218,11 @@ export default function ProductDetail() {
             
             <div className="flex items-center gap-4 mb-4">
               <span className="text-3xl font-bold text-orange-600" data-testid="product-price">
-                ₱{currentPrice.toFixed(2)}
+                ₱{Number(currentPrice).toFixed(2)}
               </span>
               {discountPercent > 0 && (
                 <span className="text-xl text-gray-500 line-through" data-testid="original-price">
-                  ₱{originalPrice.toFixed(2)}
+                  ₱{Number(originalPrice).toFixed(2)}
                 </span>
               )}
             </div>
